@@ -15,6 +15,11 @@ namespace Login
         }
 
 
+        int Ty()
+        {
+            return swich1.Visible ? 1 : 0;
+        }
+
         string alarms(string cell)
         {
             if(int.TryParse(cell, out _)) 
@@ -58,10 +63,10 @@ namespace Login
         {
             Table.Columns.Clear();
             DataTable dt;
-            dt = DB_Functions.loadData("select DISTINCT stuID as id,Name from studata where Type =" + (swich1.Visible).ToString());
+            dt = DB_Functions.loadData("select DISTINCT stuID as id,Name from studata where Type =@p0", Ty());
             dt.Columns.Add("result");
             dt.Columns.Add("state");
-            foreach (DataRow dr in DB_Functions.loadData("select DISTINCT Date from studata where Type =" + (swich1.Visible).ToString()).Rows)
+            foreach (DataRow dr in DB_Functions.loadData("select DISTINCT Date from studata where Type =@p0", Ty()).Rows)
             {
                 dt.Columns.Add( dr[0].ToString());
             }
@@ -69,9 +74,9 @@ namespace Login
             for (int i = 0; i < dt.Rows.Count; i++)
             {
                 for (int j = 4; j < dt.Columns.Count; j++)
-                    dt.Rows[i][j] = DB_Functions.getDate("select PA from studata where Date = '"+ dt.Columns[j].ColumnName + "' and stuID ="+ dt.Rows[i]["id"]);
+                    dt.Rows[i][j] = DB_Functions.getDate("select PA from studata where Date = @p0 and stuID = @p1", dt.Columns[j].ColumnName, dt.Rows[i]["id"]);
 
-                dt.Rows[i]["result"]=DB_Functions.getDate("SELECT count(absences.PA) from absences where  PA = 0 and stuID="+ dt.Rows[i]["id"]);
+                dt.Rows[i]["result"]=DB_Functions.getDate("SELECT count(absences.PA) from absences where  PA = 0 and stuID=@p0", dt.Rows[i]["id"]);
                 dt.Rows[i]["state"] = alarms(dt.Rows[i]["result"].ToString());
             }
             Table.DataSource= dt;
@@ -90,7 +95,7 @@ namespace Login
 
         private void textBoxSearch_TextChanged(object sender, EventArgs e)
         {
-            (Table.DataSource as DataTable).DefaultView.RowFilter = string.Format("[Name] like '" + textBoxSearch.Text + "%'");
+            (Table.DataSource as DataTable).DefaultView.RowFilter = "[Name] like '" + FilterText.Escape(textBoxSearch.Text) + "%'";
         }
 
         private void button1_Click(object sender, EventArgs e)

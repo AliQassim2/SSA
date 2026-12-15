@@ -74,15 +74,15 @@ namespace Login
         {
             DataTable data=null;
             table_edite.Columns.Clear();
-            if (DB_Functions.checkDate("select * from absences INNER JOIN students on students.id = absences.stuID  where absences.Date='" + dateTimePicker1.Text + "' and students.[Type]=" + ty()))
+            if (DB_Functions.checkDate("select * from absences INNER JOIN students on students.id = absences.stuID  where absences.Date=@p0 and students.[Type]=@p1", dateTimePicker1.Text, ty()))
             {
                 isexist = true;
 
-                data = DB_Functions.loadData("select stuID as id,Name,cardNum,anote as Note from studata where Date='" + dateTimePicker1.Text+"' and Type="+ ty());
+                data = DB_Functions.loadData("select stuID as id,Name,cardNum,anote as Note from studata where Date=@p0 and Type=@p1", dateTimePicker1.Text, ty());
                 data.Columns.Add("PA" ,typeof(bool));
                 for(int i = 0; i < data.Rows.Count; i++)
                 {
-                    data.Rows[i]["PA"] =DB_Functions.loadData("select PA from absences where Date='" + dateTimePicker1.Text+"' and stuID=" + data.Rows[i][0]).Rows[0][0];
+                    data.Rows[i]["PA"] = Convert.ToBoolean(DB_Functions.loadData("select PA from absences where Date=@p0 and stuID=@p1", dateTimePicker1.Text, data.Rows[i][0]).Rows[0][0]);
                 }
                 table_edite.DataSource = data;
 
@@ -91,7 +91,7 @@ namespace Login
             else
             {
                 isexist = false;
-                data = DB_Functions.loadData("select id,[Name],cardNum from students where [Type]=" + ty());
+                data = DB_Functions.loadData("select id,[Name],cardNum from students where [Type]=@p0", ty());
                 for (int i = 1; i < data.Columns.Count; i++)
                     data.Columns[i].ReadOnly = true;
                 table_edite.DataSource = data;
@@ -189,10 +189,9 @@ namespace Login
             pictureBox_show.Image = bmp;
         }
 
-        string ty()
+        int ty()
         {
-            string result = swich1.Visible ? "1" : "0";
-            return result;
+            return swich1.Visible ? 1 : 0;
         }
 
         void Count()
@@ -213,20 +212,31 @@ namespace Login
         }
     
 
-        string barcode;
+        // USB barcode scanners act as a keyboard: they type the card number
+        // and then press Enter.
+        string barcode = string.Empty;
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            char c = (char)keyData;
-
-            if (char.IsNumber(c))
+            if (keyData >= Keys.D0 && keyData <= Keys.D9)
             {
-                barcode += c;
-
-                if (c == (char)Keys.Return)
+                barcode += (char)('0' + (keyData - Keys.D0));
+            }
+            else if (keyData >= Keys.NumPad0 && keyData <= Keys.NumPad9)
+            {
+                barcode += (char)('0' + (keyData - Keys.NumPad0));
+            }
+            else if (keyData == Keys.Enter)
+            {
+                if (barcode.Length > 0 && table_edite.Visible && table_edite.Columns.Contains("PA"))
                 {
                     label15.Text = Check(barcode, false);
-                    barcode = "";
+                    Count();
                 }
+                barcode = string.Empty;
+            }
+            else
+            {
+                barcode = string.Empty;
             }
 
             return base.ProcessCmdKey(ref msg, keyData);
@@ -340,12 +350,19 @@ namespace Login
             table_edite.CurrentCell = null;
             if (isexist)
                 foreach (DataGridViewRow row in table_edite.Rows)
-                    DB_Functions.Excute("UPDATE absences SET PA=" + row.Cells["PA"].Value + " , Note='" + row.Cells["Note"].Value +"' WHERE stuID=" + row.Cells["id"].Value + " and Date='"+dateTimePicker1.Text+"'");
+                    DB_Functions.Excute("UPDATE absences SET PA=@p0, Note=@p1 WHERE stuID=@p2 and Date=@p3",
+                        IsPresent(row), row.Cells["Note"].Value, row.Cells["id"].Value, dateTimePicker1.Text);
             else
                 foreach(DataGridViewRow row in table_edite.Rows)
-                    DB_Functions.Excute("insert into absences(stuID,PA,Note,Date) values (" + row.Cells["id"].Value + "," + row.Cells["PA"].Value + ",'" + row.Cells["Note"].Value +"','"+dateTimePicker1.Text+"')");
+                    DB_Functions.Excute("insert into absences(stuID,PA,Note,Date) values (@p0, @p1, @p2, @p3)",
+                        row.Cells["id"].Value, IsPresent(row), row.Cells["Note"].Value, dateTimePicker1.Text);
             MessageBox.Show("لقد سجلت حضور الطلاب");
             Load_data_specific();
+        }
+
+        static int IsPresent(DataGridViewRow row)
+        {
+            return row.Cells["PA"].Value is bool b && b ? 1 : 0;
         }
 
         private void iconDelete_Click(object sender, EventArgs e)
@@ -395,7 +412,7 @@ namespace Login
         {
             table_edite.CurrentCell = null;
             DataTable dt = (DataTable)table_edite.DataSource;
-            dt.DefaultView.RowFilter = string.Format("[Name] like '" + textBoxSearch.Text + "%'");
+            dt.DefaultView.RowFilter = "[Name] like '" + FilterText.Escape(textBoxSearch.Text) + "%'";
         }
 
         private void searchBox_Click(object sender, EventArgs e)

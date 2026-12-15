@@ -16,6 +16,15 @@ namespace Login
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            try
+            {
+                DB_Functions.EnsureSchema();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("تعذر فتح قاعدة البيانات SSA.db\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
             Application.Run(new Home2());
         }
     }

@@ -14,7 +14,7 @@ namespace Login
             Id = id;
             if(id != null )
             {
-                DataTable data = DB_Functions.loadData("select Name,cardNum,Note from students where id ="+id);
+                DataTable data = DB_Functions.loadData("select Name,cardNum,Note from students where id =@p0", id);
                 if (data != null )
                 {
                     textBox_Name.Text = data.Rows[0][0].ToString();
@@ -39,10 +39,15 @@ namespace Login
                 MessageBox.Show("يجب ملى حقل رقم البطاقة ");
                 return;
             }
+            if (!long.TryParse(textBox_CardNumber.Text.Trim(), out long cardNum))
+            {
+                MessageBox.Show("رقم البطاقة يجب ان يكون ارقام فقط");
+                return;
+            }
             if(Id == null)
-                check=DB_Functions.Excute("insert into students (Name,cardNum,Note,Type) values ('"+textBox_Name.Text+"',"+textBox_CardNumber.Text+",'"+textBoxNote.Text+"',"+ ControlStudent.ty + ")");
+                check=DB_Functions.Excute("insert into students (Name,cardNum,Note,Type) values (@p0, @p1, @p2, @p3)", textBox_Name.Text, cardNum, textBoxNote.Text, ControlStudent.ty);
             else
-                check=DB_Functions.Excute("update students set Name = '"+textBox_Name.Text+"' , cardNum = "+ textBox_CardNumber.Text + " , Note='"+textBoxNote.Text+"' where id = "+Id);
+                check=DB_Functions.Excute("update students set Name = @p0, cardNum = @p1, Note = @p2 where id = @p3", textBox_Name.Text, cardNum, textBoxNote.Text, Id);
             if (check)
             {
                 MessageBox.Show("Done");

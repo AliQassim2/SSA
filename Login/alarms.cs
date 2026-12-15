@@ -50,7 +50,8 @@ namespace Login
 
         private void button1_Click(object sender, EventArgs e)
         {
-            DB_Functions.Excute("update Alarms set a1 ="+numericUpDown1.Value + " , a2 ="+numericUpDown2.Value + ", a3 =" + numericUpDown3.Value + ", a4 =" + numericUpDown4.Value + ", a5 =" + numericUpDown5.Value);
+            DB_Functions.Excute("update Alarms set a1 = @p0, a2 = @p1, a3 = @p2, a4 = @p3, a5 = @p4",
+                (int)numericUpDown1.Value, (int)numericUpDown2.Value, (int)numericUpDown3.Value, (int)numericUpDown4.Value, (int)numericUpDown5.Value);
             this.Close();
         }
     }

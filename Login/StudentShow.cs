@@ -14,11 +14,15 @@ namespace Login
             InitializeComponent();
          
         }
-        static public string ty=null;
+        static public int ty = 0;
+        int Ty()
+        {
+            return swich1.Visible ? 1 : 0;
+        }
        
         public void LoadData()
         {
-            dataGridView1.DataSource = DB_Functions.loadData("select id,Name,cardNum,Note from students where Type="+ (swich1.Visible).ToString());
+            dataGridView1.DataSource = DB_Functions.loadData("select id,Name,cardNum,Note from students where Type=@p0", Ty());
             dataGridView1.Columns["id"].Visible = false;
             dataGridView1.Columns["Name"].HeaderText="اسم الطالب";
             dataGridView1.Columns["cardNum"].HeaderText = "رقم البطاقة";
@@ -32,18 +36,18 @@ namespace Login
 
         private void picture_add_Click(object sender, EventArgs e)
         {
-            ty = (swich1.Visible).ToString();
-            add_updata form3 = new add_updata {Text = "Add" , Icon = new Icon("photo/add-user_9512699.ico") };
+            ty = Ty();
+            add_updata form3 = new add_updata {Text = "Add" , Icon = Icon.FromHandle(Properties.Resources.add_user_9512699.GetHicon()) };
             form3.ShowDialog();
             LoadData();
         }
 
         private void picture_edit_Click(object sender, EventArgs e)
         {
-            ty = (swich1.Visible).ToString();
+            ty = Ty();
             if (dataGridView1.CurrentRow != null)
             {
-                add_updata form3 = new add_updata(dataGridView1.CurrentRow.Cells["id"].Value.ToString()) { Text = "Edit", Icon = new Icon("photo/edit-info_9512693.ico") };
+                add_updata form3 = new add_updata(dataGridView1.CurrentRow.Cells["id"].Value.ToString()) { Text = "Edit", Icon = Icon.FromHandle(Properties.Resources.edit_info_9512693.GetHicon()) };
                 form3.ShowDialog();
                 LoadData();
             }
@@ -56,7 +60,7 @@ namespace Login
             DialogResult r = MessageBox.Show("هل انت متاكد من مسح الطالب : " + dataGridView1.CurrentRow.Cells["Name"].Value.ToString() + " ؟", "Delete Account", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
             if (r == DialogResult.Yes)
             {
-                DB_Functions.Excute("delete from students where id = "+ dataGridView1.CurrentRow.Cells["id"].Value.ToString());
+                DB_Functions.Excute("delete from students where id = @p0", dataGridView1.CurrentRow.Cells["id"].Value);
             }
             LoadData();
         }
@@ -104,12 +108,12 @@ namespace Login
                         if (CardIndex == -1) { MessageBox.Show("! حقل رقم البطاقة غير موجود يرجى اضافته الى الاكسل", "حقل رقم البطاقة غير موجود", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
                         if (Note == -1) { MessageBox.Show("! حقل الملاحظة غير موجود يرجى اضافته الى الاكسل", "حقل الملاحظة غير موجود", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
                         if (re == DialogResult.Yes)
-                            DB_Functions.Excute("delete from students where Type =" + (swich1.Visible).ToString());
+                            DB_Functions.Excute("delete from students where Type =@p0", Ty());
                         foreach (DataRow row in dt.Rows)
                         {
                             if (string.IsNullOrWhiteSpace(row[NameIndex].ToString())) continue;
                             if (string.IsNullOrWhiteSpace(row[CardIndex].ToString())) continue;
-                            DB_Functions.Excute("insert into students (Name,cardNum,Note,Type) values ('" + row[NameIndex].ToString() + "'," + row[CardIndex].ToString() + ",'" + row[Note].ToString() + "'," + (swich1.Visible).ToString() + ") ");
+                            DB_Functions.Excute("insert into students (Name,cardNum,Note,Type) values (@p0, @p1, @p2, @p3)", row[NameIndex].ToString().Trim(), row[CardIndex].ToString().Trim(), row[Note].ToString(), Ty());
                         }
                     }
                     catch
@@ -128,7 +132,7 @@ namespace Login
 
         private void textBoxSearch_TextChanged(object sender, EventArgs e)
         {
-            (dataGridView1.DataSource as DataTable).DefaultView.RowFilter = string.Format("Name like '" + textBoxSearch.Text + "%'");
+            (dataGridView1.DataSource as DataTable).DefaultView.RowFilter = "Name like '" + FilterText.Escape(textBoxSearch.Text) + "%'";
 
         }
 

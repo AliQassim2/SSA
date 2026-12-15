@@ -30,7 +30,7 @@ namespace Login
         private void button1_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrEmpty(textBox1.Text) || string.IsNullOrEmpty(textBox2.Text) || string.IsNullOrEmpty(textBox4.Text)  ) { MessageBox.Show("يجب ملئ جميع الحقول ");return; }
-            DB_Functions.Excute("update activate set userNum='"+ textBox1.Text + "',Name= '"+ textBox2.Text + "',cpuID='"+ textBox3.Text + "',active='"+ textBox4.Text + "'");
+            DB_Functions.Excute("update activate set userNum=@p0, Name=@p1, cpuID=@p2, active=@p3", textBox1.Text, textBox2.Text, textBox3.Text, textBox4.Text);
             this.Close();
         }
     }

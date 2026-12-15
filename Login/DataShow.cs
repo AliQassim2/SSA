@@ -26,13 +26,18 @@ namespace Login
         void LoadData()
         {
             table_show.Columns.Clear();
-            DataTable dt = DB_Functions.loadData("select Name , cardNum,snote , PA ,anote  from studata where Date='"+comboBoxDate.Text+"' and Type =" + (swich1.Visible).ToString());
+            DataTable dt = DB_Functions.loadData("select Name , cardNum,snote , PA ,anote  from studata where Date=@p0 and Type =@p1", comboBoxDate.Text, Ty());
             table_show.DataSource = dt;
             table_show.Columns["Name"].HeaderText = "اسم الطالب";
             table_show.Columns["cardNum"].HeaderText = "رقم البطاقة";
             table_show.Columns["snote"].HeaderText = "ملاحظة على الطالب";
             table_show.Columns["PA"].HeaderText = "الحضور";
             table_show.Columns["anote"].HeaderText = "ملاحظة على الغياب";
+        }
+
+        int Ty()
+        {
+            return swich1.Visible ? 1 : 0;
         }
 
         //Event
@@ -45,7 +50,7 @@ namespace Login
         {
             comboBoxDate.Items.Clear();
             comboBoxDate.Text = string.Empty;
-            DataTable dt = DB_Functions.loadData("SELECT distinct Date from studata where Type =" + (swich1.Visible).ToString());
+            DataTable dt = DB_Functions.loadData("SELECT distinct Date from studata where Type =@p0", Ty());
             foreach(DataRow row in dt.Rows)
             {
                 comboBoxDate.Items.Add(row[0].ToString());
@@ -82,8 +87,8 @@ namespace Login
                     {
                         using (XLWorkbook wk = new XLWorkbook())
                         {
-                            wk.Worksheets.Add(DB_Functions.loadData("select Name as 'اسم الطالب', cardNum as 'رقم البطاقة',snote as 'ملاحظة على الطالب', PA as 'الحضور',anote as 'ملاحظة على الغياب' from studata where Date='" + comboBoxDate.Text + "' and Type = 1"), "صباحي");
-                            wk.Worksheets.Add(DB_Functions.loadData("select Name as 'اسم الطالب', cardNum as 'رقم البطاقة',snote as 'ملاحظة على الطالب', PA as 'الحضور',anote as 'ملاحظة على الغياب' from studata where Date='" + comboBoxDate.Text + "' and Type = 0"), "مسائي");
+                            wk.Worksheets.Add(DB_Functions.loadData("select Name as 'اسم الطالب', cardNum as 'رقم البطاقة',snote as 'ملاحظة على الطالب', PA as 'الحضور',anote as 'ملاحظة على الغياب' from studata where Date=@p0 and Type = 1", comboBoxDate.Text), "صباحي");
+                            wk.Worksheets.Add(DB_Functions.loadData("select Name as 'اسم الطالب', cardNum as 'رقم البطاقة',snote as 'ملاحظة على الطالب', PA as 'الحضور',anote as 'ملاحظة على الغياب' from studata where Date=@p0 and Type = 0", comboBoxDate.Text), "مسائي");
                             wk.SaveAs(std.FileName);
                         }
                         MessageBox.Show(".تم تحويل البيانات الى ملف اكسل بنجاح");
@@ -98,7 +103,7 @@ namespace Login
 
         private void textBoxSearch_TextChanged(object sender, EventArgs e)
         {
-            (table_show.DataSource as DataTable).DefaultView.RowFilter = string.Format("[Name] like '" + textBoxSearch.Text + "%'");
+            (table_show.DataSource as DataTable).DefaultView.RowFilter = "[Name] like '" + FilterText.Escape(textBoxSearch.Text) + "%'";
 
         }
 
@@ -107,7 +112,7 @@ namespace Login
             DialogResult result = MessageBox.Show("هل انت متاكد من مسح سجل؟" , "تاكيد الحذف", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
-                DB_Functions.Excute("delete from absences where id in (select id from studata where Date='"+comboBoxDate.Text+"' and Type =" + (swich1.Visible).ToString() + ")");
+                DB_Functions.Excute("delete from absences where id in (select id from studata where Date=@p0 and Type =@p1)", comboBoxDate.Text, Ty());
                 DataShow_Load(null,null);
                 MessageBox.Show("تم حذف سجل بتاريخ " + comboBoxDate.Text, "مسح السجل بنجاح", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }

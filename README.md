@@ -48,7 +48,7 @@ SSA turns this into a few seconds per student: students show their ID card, the 
 | Barcode decoding | ZXing.Net 0.16.9 |
 | Excel import | ExcelDataReader 3.6 |
 | Excel export | ClosedXML 0.102 |
-| UI controls | Krypton Toolkit (ComponentFactory.Krypton) |
+| UI controls | Krypton Toolkit 5.550 (NuGet) |
 
 ## Project structure
 
@@ -72,14 +72,13 @@ Login/
 **Requirements:** Windows, Visual Studio 2019/2022 with the ".NET desktop development" workload, .NET Framework 4.7.2, a webcam or USB barcode scanner.
 
 1. Clone the repo and open `Login.sln` in Visual Studio.
-2. Restore NuGet packages (right-click the solution → *Restore NuGet Packages*).
-3. **Krypton Toolkit:** `Login.csproj` references the `ComponentFactory.Krypton.*` DLLs from a local folder outside the repo. Either install the [Krypton Toolkit](https://github.com/Krypton-Suite/Standard-Toolkit) NuGet package and update the references, or point the `HintPath`s at your own copy of the DLLs.
-4. **Database:** the app expects `SSA.db` next to the executable (`Login/bin/Debug/`). The database file is not in the repo (it holds real student data). Create it with the schema below.
-5. Build and run (F5). On first launch, open **التفعيل** (activation) to register the lecturer.
+2. Restore NuGet packages (right-click the solution → *Restore NuGet Packages*). This also brings in the [Krypton Toolkit](https://github.com/Krypton-Suite/Standard-Toolkit) UI controls.
+3. Build and run (F5). On first start the app creates an empty `SSA.db` next to the executable (`Login/bin/Debug/`) with the schema below. The database is never committed: it holds real student data.
+4. Open **التفعيل** (activation) to register the lecturer.
 
 ### Database schema
 
-Reconstructed from the queries in the code:
+Created automatically by `DB_Functions.EnsureSchema()`:
 
 ```sql
 CREATE TABLE students (
@@ -87,7 +86,8 @@ CREATE TABLE students (
   Name    TEXT NOT NULL,
   cardNum INTEGER NOT NULL,      -- number encoded in the ID-card barcode
   Note    TEXT,
-  Type    INTEGER NOT NULL       -- 0 / 1: which of the two student groups
+  Type    INTEGER NOT NULL,      -- 0 / 1: which of the two student groups
+  UNIQUE (cardNum, Type)
 );
 
 CREATE TABLE absences (
@@ -104,11 +104,8 @@ SELECT absences.id, absences.stuID, students.Name, students.cardNum,
        absences.Date, students.Type
 FROM absences JOIN students ON students.id = absences.stuID;
 
-CREATE TABLE Alarms (a1 INTEGER, a2 INTEGER, a3 INTEGER, a4 INTEGER, a5 INTEGER);
-INSERT INTO Alarms VALUES (3, 5, 7, 9, 11);
-
+CREATE TABLE Alarms (a1 INTEGER, a2 INTEGER, a3 INTEGER, a4 INTEGER, a5 INTEGER);  -- default 3, 5, 7, 9, 11
 CREATE TABLE activate (userNum TEXT, Name TEXT, cpuID TEXT, active TEXT);
-INSERT INTO activate VALUES ('', '', '', '');
 ```
 
 ## Version history
@@ -124,9 +121,9 @@ The project went through four iterations. Each is kept as its own snapshot (`ver
 
 ## Known limitations
 
-- SQL statements are built by string concatenation; they should be switched to parameterised queries.
-- Krypton DLLs are referenced from a local path (see build step 3).
-- No installer; the database must be created by hand.
+- Dates are stored as `dd-MM-yyyy` text, so they sort as strings rather than by date.
+- Activation is a hash check whose inputs are visible in the source, so it is not real copy protection.
+- No installer yet.
 
 ## Roadmap idea
 
