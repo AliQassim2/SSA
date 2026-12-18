@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SSA</AssemblyName>
+    <RootNamespace>SSA.App</RootNamespace>
+    <Product>SSA - Smart Student Attendance</Product>
+    <Version>5.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="FlashCap" Version="1.14.0" />
+    <PackageReference Include="System.Management" Version="10.0.16" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SSA.Core\SSA.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="logo.jpeg" />
+  </ItemGroup>
+</Project>
