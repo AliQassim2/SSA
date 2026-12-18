@@ -57,6 +57,11 @@ namespace Login
 
         private void picture_delete_Click(object sender, EventArgs e)
         {
+            if (dataGridView1.CurrentRow == null)
+            {
+                MessageBox.Show("لا توجد بيانات");
+                return;
+            }
             DialogResult r = MessageBox.Show("هل انت متاكد من مسح الطالب : " + dataGridView1.CurrentRow.Cells["Name"].Value.ToString() + " ؟", "Delete Account", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
             if (r == DialogResult.Yes)
             {
@@ -69,63 +74,66 @@ namespace Login
         {
             DialogResult re = MessageBox.Show("هل تريد حذف السجل السابق ؟","مسح السجل السابق",MessageBoxButtons.YesNoCancel,MessageBoxIcon.Question,MessageBoxDefaultButton.Button1, MessageBoxOptions.RightAlign );
             
-            if (re != DialogResult.Cancel )
+            if (re == DialogResult.Cancel)
+                return;
+            using (OpenFileDialog openFileDialog = new OpenFileDialog() { Filter = "Excel Workbook|*.xlsx" })
             {
-                DataTable dt = new DataTable();
+                if (openFileDialog.ShowDialog() != DialogResult.OK)
+                    return;
                 try
                 {
-                    using (OpenFileDialog openFileDialog = new OpenFileDialog() { Filter = "Excel Workbook|*.xlsx" })
-                    {
-                        if (openFileDialog.ShowDialog() == DialogResult.OK)
-                        {
-                            using (var stream = File.Open(openFileDialog.FileName, FileMode.Open, FileAccess.Read))
-                            {
-                                using (IExcelDataReader reader = ExcelReaderFactory.CreateReader(stream))
-                                {
-                                    DataSet result = reader.AsDataSet(new ExcelDataSetConfiguration()
-                                    {
-                                        ConfigureDataTable = (_) => new ExcelDataTableConfiguration()
-                                        {
-                                            UseHeaderRow = true
-                                        }
-                                    });
-                                    dt = result.Tables[0];
-                                }
-                            }
-                        }
-                        else
-                        {
-                            MessageBox.Show("error in import data from excel !");
-                            return;
-                        }
-                    }
-                    try
-                    {
-                        int NameIndex = dt.Columns.IndexOf("اسم الطالب"),
-                            CardIndex = dt.Columns.IndexOf("رقم البطاقة"),
-                            Note = dt.Columns.IndexOf("الملاحظة");
-                        if (NameIndex == -1) { MessageBox.Show("! حقل اسم الطالب غير موجود يرجى اضافته الى الاكسل", "حقل اسم الطالب غير موجود", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
-                        if (CardIndex == -1) { MessageBox.Show("! حقل رقم البطاقة غير موجود يرجى اضافته الى الاكسل", "حقل رقم البطاقة غير موجود", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
-                        if (Note == -1) { MessageBox.Show("! حقل الملاحظة غير موجود يرجى اضافته الى الاكسل", "حقل الملاحظة غير موجود", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
-                        if (re == DialogResult.Yes)
-                            DB_Functions.Excute("delete from students where Type =@p0", Ty());
-                        foreach (DataRow row in dt.Rows)
-                        {
-                            if (string.IsNullOrWhiteSpace(row[NameIndex].ToString())) continue;
-                            if (string.IsNullOrWhiteSpace(row[CardIndex].ToString())) continue;
-                            DB_Functions.Excute("insert into students (Name,cardNum,Note,Type) values (@p0, @p1, @p2, @p3)", row[NameIndex].ToString().Trim(), row[CardIndex].ToString().Trim(), row[Note].ToString(), Ty());
-                        }
-                    }
-                    catch
-                    {
-                        MessageBox.Show("يوجد خطا في الملف يرجى التاكد من ان الملف يتبع القواعد الخاصة بادخال بيانات ", "خطا في الملف المدخل", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-
+                    int added = ImportFromExcel(openFileDialog.FileName, re == DialogResult.Yes, Ty());
+                    MessageBox.Show("تم استيراد " + added + " طالب");
                 }
-                catch { MessageBox.Show("يرجى اغلاق الملف الاكسل"); }
-
-                LoadData();
+                catch (IOException)
+                {
+                    MessageBox.Show("يرجى اغلاق الملف الاكسل");
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "خطا في الملف المدخل", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
+            LoadData();
+        }
+
+        /// <summary>
+        /// Imports students from the first sheet of an .xlsx file. Required headers:
+        /// "اسم الطالب" and "رقم البطاقة"; "الملاحظة" is optional. Returns how many were added.
+        /// </summary>
+        internal static int ImportFromExcel(string path, bool replaceExisting, int type)
+        {
+            DataTable dt;
+            using (var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (IExcelDataReader reader = ExcelReaderFactory.CreateReader(stream))
+            {
+                dt = reader.AsDataSet(new ExcelDataSetConfiguration()
+                {
+                    ConfigureDataTable = (_) => new ExcelDataTableConfiguration() { UseHeaderRow = true }
+                }).Tables[0];
+            }
+            int Column(string header)
+            {
+                foreach (DataColumn c in dt.Columns)
+                    if (c.ColumnName.Trim() == header) return c.Ordinal;
+                return -1;
+            }
+            int nameIndex = Column("اسم الطالب"), cardIndex = Column("رقم البطاقة"), noteIndex = Column("الملاحظة");
+            if (nameIndex == -1) throw new InvalidDataException("! حقل اسم الطالب غير موجود يرجى اضافته الى الاكسل");
+            if (cardIndex == -1) throw new InvalidDataException("! حقل رقم البطاقة غير موجود يرجى اضافته الى الاكسل");
+
+            if (replaceExisting)
+                DB_Functions.Excute("delete from absences where stuID in (select id from students where Type = @p0); delete from students where Type = @p0", type);
+            int added = 0;
+            foreach (DataRow row in dt.Rows)
+            {
+                string name = row[nameIndex].ToString().Trim(), card = row[cardIndex].ToString().Trim();
+                if (name.Length == 0 || !long.TryParse(card, out long cardNum)) continue;
+                string note = noteIndex == -1 ? "" : row[noteIndex].ToString();
+                if (DB_Functions.Excute("insert into students (Name,cardNum,Note,Type) values (@p0, @p1, @p2, @p3)", name, cardNum, note, type))
+                    added++;
+            }
+            return added;
         }
 
        

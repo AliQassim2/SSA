@@ -136,7 +136,11 @@ FROM absences JOIN students ON students.id = absences.stuID;
 CREATE TABLE IF NOT EXISTS Alarms (a1 INTEGER, a2 INTEGER, a3 INTEGER, a4 INTEGER, a5 INTEGER);
 INSERT INTO Alarms SELECT 3, 5, 7, 9, 11 WHERE NOT EXISTS (SELECT 1 FROM Alarms);
 CREATE TABLE IF NOT EXISTS activate (userNum TEXT, Name TEXT, cpuID TEXT, active TEXT);
-INSERT INTO activate SELECT '', '', '', '' WHERE NOT EXISTS (SELECT 1 FROM activate);";
+INSERT INTO activate SELECT '', '', '', '' WHERE NOT EXISTS (SELECT 1 FROM activate);
+-- Older versions saved the date as 'dd-MM-yyyy  <day name>'; convert it to yyyy-MM-dd.
+UPDATE absences
+SET Date = substr(Date, 7, 4) || '-' || substr(Date, 4, 2) || '-' || substr(Date, 1, 2)
+WHERE Date GLOB '[0-9][0-9]-[0-9][0-9]-[0-9][0-9][0-9][0-9]*';";
                 cmd.ExecuteNonQuery();
             }
         }

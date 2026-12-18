@@ -95,7 +95,7 @@ CREATE TABLE absences (
   stuID INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
   PA    INTEGER NOT NULL,        -- 1 = present, 0 = absent
   Note  TEXT,
-  Date  TEXT NOT NULL
+  Date  TEXT NOT NULL          -- yyyy-MM-dd (older dd-MM-yyyy values are converted on start)
 );
 
 CREATE VIEW studata AS
@@ -121,7 +121,7 @@ The project went through four iterations. Each is kept as its own snapshot (`ver
 
 ## Known limitations
 
-- Dates are stored as `dd-MM-yyyy` text, so they sort as strings rather than by date.
+- The camera scanner (AForge) has not been tested in this round; the USB scanner path has.
 - Activation is a hash check whose inputs are visible in the source, so it is not real copy protection.
 - No installer yet.
 

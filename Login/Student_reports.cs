@@ -20,27 +20,18 @@ namespace Login
             return swich1.Visible ? 1 : 0;
         }
 
-        string alarms(string cell)
+        static string alarms(int absences, DataRow limits)
         {
-            if(int.TryParse(cell, out _)) 
-            { 
-            int c1 = int.Parse(cell),
-            a0 = int.Parse(DB_Functions.getDate("select a1 from Alarms")),
-            a1 = int.Parse(DB_Functions.getDate("select a2 from Alarms")),
-            a2 = int.Parse(DB_Functions.getDate("select a3 from Alarms")),
-            a3 = int.Parse(DB_Functions.getDate("select a4 from Alarms")),
-            a4 = int.Parse(DB_Functions.getDate("select a5 from Alarms"));
-            if (c1 >= a4)
+            if (absences >= Convert.ToInt32(limits["a5"]))
                 return "فصل";
-            else if (c1 >= a3)
+            else if (absences >= Convert.ToInt32(limits["a4"]))
                 return "انذار نهائي";
-            else if (c1 >= a2)
+            else if (absences >= Convert.ToInt32(limits["a3"]))
                 return "انذار ثاني";
-            else if (c1 >= a1)
+            else if (absences >= Convert.ToInt32(limits["a2"]))
                 return "انذار اول";
-            else if (c1 >= a0)
+            else if (absences >= Convert.ToInt32(limits["a1"]))
                 return "تنبيه";
-            }
             return string.Empty;
         }
 
@@ -62,23 +53,28 @@ namespace Login
         private void Student_reports_Load(object sender, EventArgs e)
         {
             Table.Columns.Clear();
-            DataTable dt;
-            dt = DB_Functions.loadData("select DISTINCT stuID as id,Name from studata where Type =@p0", Ty());
-            dt.Columns.Add("result");
+            // Three queries in total (not one per cell): students, dates, and all marks.
+            DataTable dt = DB_Functions.loadData("select DISTINCT stuID as id,Name from studata where Type =@p0 order by Name", Ty());
+            dt.Columns.Add("result", typeof(int));
             dt.Columns.Add("state");
-            foreach (DataRow dr in DB_Functions.loadData("select DISTINCT Date from studata where Type =@p0", Ty()).Rows)
-            {
-                dt.Columns.Add( dr[0].ToString());
-            }
-            
-            for (int i = 0; i < dt.Rows.Count; i++)
-            {
-                for (int j = 4; j < dt.Columns.Count; j++)
-                    dt.Rows[i][j] = DB_Functions.getDate("select PA from studata where Date = @p0 and stuID = @p1", dt.Columns[j].ColumnName, dt.Rows[i]["id"]);
+            foreach (DataRow dr in DB_Functions.loadData("select DISTINCT Date from studata where Type =@p0 order by Date", Ty()).Rows)
+                dt.Columns.Add(dr[0].ToString());
+            dt.PrimaryKey = new[] { dt.Columns["id"] };
 
-                dt.Rows[i]["result"]=DB_Functions.getDate("SELECT count(absences.PA) from absences where  PA = 0 and stuID=@p0", dt.Rows[i]["id"]);
-                dt.Rows[i]["state"] = alarms(dt.Rows[i]["result"].ToString());
+            DataRow limits = DB_Functions.loadData("select a1,a2,a3,a4,a5 from Alarms").Rows[0];
+            foreach (DataRow row in dt.Rows)
+                row["result"] = 0;
+            foreach (DataRow mark in DB_Functions.loadData("select stuID, Date, PA from studata where Type =@p0", Ty()).Rows)
+            {
+                DataRow row = dt.Rows.Find(mark["stuID"]);
+                if (row == null) continue;
+                bool present = Convert.ToInt64(mark["PA"]) != 0;
+                row[mark["Date"].ToString()] = present ? "✓" : "✗";
+                if (!present)
+                    row["result"] = (int)row["result"] + 1;
             }
+            foreach (DataRow row in dt.Rows)
+                row["state"] = alarms((int)row["result"], limits);
             Table.DataSource= dt;
             Table.Columns["id"].Visible = false;
             for (int i = 0;i<Table.ColumnCount;i++)
@@ -105,15 +101,30 @@ namespace Login
             Student_reports_Load(null, null);
         }
 
-        private void pictureBoxExport_Click(object sender, EventArgs e)
+        /// <summary>Writes the report to an .xlsx file. Works on a copy, so the table on screen is untouched.</summary>
+        internal static void ExportToExcel(DataTable shown, string path)
         {
-            string m = swich1.Visible ? "صباحي" : "مسائي";
-            DataTable dt = (Table.DataSource as DataTable);
+            DataTable dt = shown.Copy();
             dt.PrimaryKey = null;
             dt.Columns.Remove("id");
             dt.Columns["Name"].ColumnName = "اسم الطالب";
             dt.Columns["result"].ColumnName = "مجموع الغياب";
             dt.Columns["state"].ColumnName = "الحالة";
+            using (XLWorkbook wk = new XLWorkbook())
+            {
+                wk.Worksheets.Add(dt, "التقرير");
+                wk.SaveAs(path);
+            }
+        }
+
+        private void pictureBoxExport_Click(object sender, EventArgs e)
+        {
+            string m = swich1.Visible ? "صباحي" : "مسائي";
+            if (!(Table.DataSource is DataTable shown) || shown.Rows.Count == 0)
+            {
+                MessageBox.Show("لا توجد بيانات");
+                return;
+            }
 
             using (SaveFileDialog std = new SaveFileDialog() { Filter = "Excel|*.xlsx" })
             {
@@ -122,11 +133,7 @@ namespace Login
                 {
                     try
                     {
-                        using (XLWorkbook wk = new XLWorkbook())
-                        {
-                            wk.Worksheets.Add(dt, "التقرير");
-                            wk.SaveAs(std.FileName);
-                        }
+                        ExportToExcel(shown, std.FileName);
                         MessageBox.Show(".تم تحويل البيانات الى ملف اكسل بنجاح");
                     }
                     catch (Exception ex)

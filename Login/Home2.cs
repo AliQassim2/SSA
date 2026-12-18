@@ -17,6 +17,19 @@ namespace Login
         {
             InitializeComponent();
             panel1.Width = SizeW1;
+            // Commit a ticked checkbox immediately so the present/absent counters update at once.
+            table_edite.CurrentCellDirtyStateChanged += (s, e) =>
+            {
+                if (table_edite.IsCurrentCellDirty && table_edite.CurrentCell is DataGridViewCheckBoxCell)
+                    table_edite.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            };
+        }
+
+        // Attendance dates are stored as yyyy-MM-dd so they sort correctly and
+        // do not depend on the Windows language.
+        string Day()
+        {
+            return dateTimePicker1.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         }
 
         //Variables
@@ -74,16 +87,15 @@ namespace Login
         {
             DataTable data=null;
             table_edite.Columns.Clear();
-            if (DB_Functions.checkDate("select * from absences INNER JOIN students on students.id = absences.stuID  where absences.Date=@p0 and students.[Type]=@p1", dateTimePicker1.Text, ty()))
+            if (DB_Functions.checkDate("select * from absences INNER JOIN students on students.id = absences.stuID  where absences.Date=@p0 and students.[Type]=@p1", Day(), ty()))
             {
                 isexist = true;
 
-                data = DB_Functions.loadData("select stuID as id,Name,cardNum,anote as Note from studata where Date=@p0 and Type=@p1", dateTimePicker1.Text, ty());
-                data.Columns.Add("PA" ,typeof(bool));
-                for(int i = 0; i < data.Rows.Count; i++)
-                {
-                    data.Rows[i]["PA"] = Convert.ToBoolean(DB_Functions.loadData("select PA from absences where Date=@p0 and stuID=@p1", dateTimePicker1.Text, data.Rows[i][0]).Rows[0][0]);
-                }
+                DataTable rows = DB_Functions.loadData("select stuID as id,Name,cardNum,anote as Note,PA from studata where Date=@p0 and Type=@p1", Day(), ty());
+                data = rows.Clone();
+                data.Columns["PA"].DataType = typeof(bool);
+                foreach (DataRow r in rows.Rows)
+                    data.Rows.Add(r["id"], r["Name"], r["cardNum"], r["Note"], Convert.ToInt64(r["PA"]) != 0);
                 table_edite.DataSource = data;
 
 
@@ -146,11 +158,28 @@ namespace Login
                 }
             }
         }
+        private readonly BarcodeReader reader = new BarcodeReader();
+
         private void start()
         {
+            StopCamera();
+            if (filterInfoCollection == null || cbocamera.SelectedIndex < 0 || cbocamera.SelectedIndex >= filterInfoCollection.Count)
+                return;
             device = new VideoCaptureDevice(filterInfoCollection[cbocamera.SelectedIndex].MonikerString);
             device.NewFrame += VideoCaptureDevice_NewFrame;
             device.Start();
+        }
+
+        private void StopCamera()
+        {
+            if (device == null) return;
+            device.NewFrame -= VideoCaptureDevice_NewFrame;
+            if (device.IsRunning)
+            {
+                device.SignalToStop();
+                device.WaitForStop();
+            }
+            device = null;
         }
         private string Check(string card_number, bool beep = true)
         {
@@ -170,23 +199,28 @@ namespace Login
         private void VideoCaptureDevice_NewFrame(object sender, NewFrameEventArgs eventArgs)
         {
             Bitmap bmp = (Bitmap)eventArgs.Frame.Clone();
-            BarcodeReader reader = new BarcodeReader();
-            var result = reader.Decode(bmp);
-            if (result != null)
+            Result result;
+            lock (reader)
+                result = reader.Decode(bmp);
+            if (IsDisposed || !IsHandleCreated)
             {
-                if (test != result.Text)
-                {
-
-                    label15.Invoke(new MethodInvoker(delegate ()
-                    {
-                        label15.Text = Check(result.Text);
-                        test = result.Text;
-                        Count();
-                    }));
-
-                }
+                bmp.Dispose();
+                return;
             }
-            pictureBox_show.Image = bmp;
+            // Update the UI on its own thread and free the previous frame,
+            // otherwise every frame leaks a bitmap.
+            BeginInvoke(new MethodInvoker(delegate ()
+            {
+                if (result != null && test != result.Text)
+                {
+                    label15.Text = Check(result.Text);
+                    test = result.Text;
+                    Count();
+                }
+                Image old = pictureBox_show.Image;
+                pictureBox_show.Image = bmp;
+                old?.Dispose();
+            }));
         }
 
         int ty()
@@ -246,7 +280,10 @@ namespace Login
         {
             active();
             label10_Click(null, null);
-            dateTimePicker1.Text=DateTime.Now.ToString();
+            if (dateTimePicker1.Value.Date != DateTime.Today)
+                dateTimePicker1.Value = DateTime.Today; // ValueChanged loads the list
+            else
+                Load_data_specific();
             
         }
 
@@ -254,7 +291,7 @@ namespace Login
 
         private void pictureBox9_Click(object sender, EventArgs e)
         {
-            Environment.Exit(0);
+            Close(); // goes through FormClosing: asks to save and stops the camera
         }
 
 
@@ -313,9 +350,7 @@ namespace Login
             pictureBox_show.Visible = false;
             //label15.Visible = false;
             cameraOff.Visible = true;
-            if (device != null)
-                if (device.IsRunning)
-                    device.Stop();
+            StopCamera();
         }
 
         private void cameraOff_Click_1(object sender, EventArgs e)
@@ -341,21 +376,25 @@ namespace Login
             {
                 cbocamera.Items.Add(item.Name);
             }
-            cbocamera.SelectedIndex = 0;
-            start();
+            if (cbocamera.Items.Count == 0)
+            {
+                MessageBox.Show("لا توجد كامرة متصلة");
+                cameraOn_Click(null, null);
+                return;
+            }
+            cbocamera.SelectedIndex = 0; // starts the camera via SelectedIndexChanged
         }
 
         private void iconSave_Click(object sender, EventArgs e)
         {
             table_edite.CurrentCell = null;
-            if (isexist)
-                foreach (DataGridViewRow row in table_edite.Rows)
-                    DB_Functions.Excute("UPDATE absences SET PA=@p0, Note=@p1 WHERE stuID=@p2 and Date=@p3",
-                        IsPresent(row), row.Cells["Note"].Value, row.Cells["id"].Value, dateTimePicker1.Text);
-            else
-                foreach(DataGridViewRow row in table_edite.Rows)
-                    DB_Functions.Excute("insert into absences(stuID,PA,Note,Date) values (@p0, @p1, @p2, @p3)",
-                        row.Cells["id"].Value, IsPresent(row), row.Cells["Note"].Value, dateTimePicker1.Text);
+            // Replace the student's record for this day: works whether or not it
+            // already exists (e.g. after the day was deleted in the records page).
+            foreach (DataGridViewRow row in table_edite.Rows)
+                DB_Functions.Excute(
+                    "delete from absences where stuID=@p0 and Date=@p3; " +
+                    "insert into absences(stuID,PA,Note,Date) values (@p0, @p1, @p2, @p3)",
+                    row.Cells["id"].Value, IsPresent(row), row.Cells["Note"].Value, Day());
             MessageBox.Show("لقد سجلت حضور الطلاب");
             Load_data_specific();
         }
@@ -507,6 +546,7 @@ namespace Login
         private void Home2_FormClosing(object sender, FormClosingEventArgs e)
         {
             checkout();
+            StopCamera();
         }
 
 

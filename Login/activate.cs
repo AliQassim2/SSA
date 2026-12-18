@@ -23,7 +23,7 @@ namespace Login
             foreach (ManagementObject obj in collection)
             {
                 // Retrieve the serial number of the CPU
-                textBox3.Text = obj["ProcessorID"].ToString();
+                textBox3.Text = obj["ProcessorID"]?.ToString() ?? string.Empty;
             }
         }
 

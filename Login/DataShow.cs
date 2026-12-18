@@ -26,7 +26,7 @@ namespace Login
         void LoadData()
         {
             table_show.Columns.Clear();
-            DataTable dt = DB_Functions.loadData("select Name , cardNum,snote , PA ,anote  from studata where Date=@p0 and Type =@p1", comboBoxDate.Text, Ty());
+            DataTable dt = DB_Functions.loadData("select Name , cardNum,snote , case PA when 1 then '✓' else '✗' end as PA ,anote  from studata where Date=@p0 and Type =@p1 order by Name", comboBoxDate.Text, Ty());
             table_show.DataSource = dt;
             table_show.Columns["Name"].HeaderText = "اسم الطالب";
             table_show.Columns["cardNum"].HeaderText = "رقم البطاقة";
@@ -50,7 +50,7 @@ namespace Login
         {
             comboBoxDate.Items.Clear();
             comboBoxDate.Text = string.Empty;
-            DataTable dt = DB_Functions.loadData("SELECT distinct Date from studata where Type =@p0", Ty());
+            DataTable dt = DB_Functions.loadData("SELECT distinct Date from studata where Type =@p0 order by Date desc", Ty());
             foreach(DataRow row in dt.Rows)
             {
                 comboBoxDate.Items.Add(row[0].ToString());
@@ -76,8 +76,25 @@ namespace Login
             Swich1_Click(sender, e);
         }
 
+        /// <summary>Writes one day's attendance (morning and evening sheets) to an .xlsx file.</summary>
+        internal static void ExportToExcel(string date, string path)
+        {
+            const string query = "select Name as 'اسم الطالب', cardNum as 'رقم البطاقة',snote as 'ملاحظة على الطالب', case PA when 1 then '✓' else '✗' end as 'الحضور',anote as 'ملاحظة على الغياب' from studata where Date=@p0 and Type = @p1 order by Name";
+            using (XLWorkbook wk = new XLWorkbook())
+            {
+                wk.Worksheets.Add(DB_Functions.loadData(query, date, 1), "صباحي");
+                wk.Worksheets.Add(DB_Functions.loadData(query, date, 0), "مسائي");
+                wk.SaveAs(path);
+            }
+        }
+
         private void pictureBoxExport_Click(object sender, EventArgs e)
         {
+            if (comboBoxDate.Items.Count == 0)
+            {
+                MessageBox.Show("لا توجد بيانات");
+                return;
+            }
             using (SaveFileDialog std = new SaveFileDialog() { Filter = "Excel|*.xlsx" })
             {
                 std.FileName = comboBoxDate.Text;
@@ -85,12 +102,7 @@ namespace Login
                 {
                     try
                     {
-                        using (XLWorkbook wk = new XLWorkbook())
-                        {
-                            wk.Worksheets.Add(DB_Functions.loadData("select Name as 'اسم الطالب', cardNum as 'رقم البطاقة',snote as 'ملاحظة على الطالب', PA as 'الحضور',anote as 'ملاحظة على الغياب' from studata where Date=@p0 and Type = 1", comboBoxDate.Text), "صباحي");
-                            wk.Worksheets.Add(DB_Functions.loadData("select Name as 'اسم الطالب', cardNum as 'رقم البطاقة',snote as 'ملاحظة على الطالب', PA as 'الحضور',anote as 'ملاحظة على الغياب' from studata where Date=@p0 and Type = 0", comboBoxDate.Text), "مسائي");
-                            wk.SaveAs(std.FileName);
-                        }
+                        ExportToExcel(comboBoxDate.Text, std.FileName);
                         MessageBox.Show(".تم تحويل البيانات الى ملف اكسل بنجاح");
                     }
                     catch (Exception ex)
