@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "SSA - Smart Student Attendance"
+abstract: "Desktop app for university lecturers that records student attendance by scanning ID card barcodes, tracks absences with warning levels and exports to Excel."
+type: software
+authors:
+  - family-names: Qassim
+    given-names: Ali
+version: 5.0.0
+date-released: 2026-12-19
+license: MIT
+repository-code: "https://github.com/AliQassim2/SSA"
+keywords:
+  - attendance
+  - barcode
+  - university
+  - WPF
+  - SQLite

@@ -19,7 +19,7 @@ SSA turns this into a few seconds per student: students show their ID card, the 
 
 - **Barcode attendance**
   - USB / keyboard-wedge scanners: the card number goes to the scan box from anywhere on the page, Enter marks the student present.
-  - Webcam scanning (FlashCap + ZXing) with camera selection and an aiming frame.
+  - Webcam scanning (FlashCap + ZXing) with camera selection and an aiming frame. Each camera is listed once and opens through DirectShow, falling back to Media Foundation.
   - Instant feedback (name, already-scanned, unknown card), live counters and attendance rate.
 - **Two student groups** — morning and evening lists, each with its own students and records.
 - **Students** — add, edit, delete, search, and import a class list from Excel (add to or replace the list); a blank Excel template is one click away.
@@ -64,7 +64,7 @@ src/
     ├── MainWindow       custom title bar, sidebar, dialogs and notifications
     ├── Views/           Attendance, Records, Students, Reports, Settings
     ├── ViewModels/      the logic behind each page
-    ├── Services/        camera, dialogs, notifications, machine id
+    ├── Services/        camera, dialogs, notifications, app info
     └── Themes/          colours, buttons, inputs, tables, toggle switch
 tests/
 └── SSA.Core.Tests/      22 tests for data, report and Excel
@@ -132,7 +132,6 @@ The project went through several iterations. v1–v4 are kept as their own snaps
 
 ## Known limitations
 
-- The webcam path has not been tested on real camera hardware yet; the USB scanner path has.
 - No installer yet (`dotnet publish` produces a folder to copy).
 
 ## Roadmap
@@ -140,6 +139,12 @@ The project went through several iterations. v1–v4 are kept as their own snaps
 - Sync between computers: keep SQLite locally and sync to a small server (e.g. Node) when online.
 - A web version (Laravel + Vue) where lecturers scan student IDs with a phone camera.
 
+## Author
+
+Designed and developed by **Ali Qassim** ([@AliQassim2](https://github.com/AliQassim2)). The author is shown in the app (Settings → حول البرنامج), in the sidebar, and in the file details of `SSA.exe`.
+
+If you use SSA in research or coursework, please cite it: GitHub shows a **Cite this repository** button from [`CITATION.cff`](CITATION.cff).
+
 ## License
 
-[MIT](LICENSE) © 2025 Ali Qassim
+[MIT](LICENSE) © 2025 Ali Qassim. You may use, change and share the code, as long as you keep the copyright notice and the licence.

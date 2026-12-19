@@ -97,7 +97,7 @@ public sealed class LevelBrush : IValueConverter
 /// <summary>✓ green, ✗ red.</summary>
 public sealed class MarkBrush : IValueConverter
 {
-    public object Convert(object value, Type t, object p, CultureInfo c) => value as string switch
+    public object Convert(object value, Type t, object p, CultureInfo c) => (value as string) switch
     {
         "✓" => Brushes2.Get("Success"),
         "✗" => Brushes2.Get("Danger"),

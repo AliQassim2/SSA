@@ -33,10 +33,35 @@
                         <Button Style="{StaticResource SecondaryButton}" Content="فتح المجلد" Command="{Binding OpenDataFolderCommand}" />
                         <Button Style="{StaticResource SecondaryButton}" Content="نسخة احتياطية" Command="{Binding BackupCommand}" Margin="8,0,0,0" />
                     </StackPanel>
-                    <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,14,0,0">
-                        <Run Text="SSA الإصدار " /><Run Text="{Binding Version, Mode=OneWay}" />
-                    </TextBlock>
                 </StackPanel>
+            </Border>
+
+            <!-- about -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <DockPanel>
+                    <Border DockPanel.Dock="Left" Width="64" Height="64" CornerRadius="14" ClipToBounds="True" Margin="0,0,16,0" VerticalAlignment="Top">
+                        <Image Source="/logo.jpeg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Text="حول البرنامج" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Margin="0,6,0,0" FontSize="14">
+                            <Run Text="SSA - نظام الحضور الذكي" FontWeight="SemiBold" />
+                            <Run Text="  الإصدار " Foreground="{StaticResource TextMuted}" /><Run Text="{Binding Version, Mode=OneWay}" Foreground="{StaticResource TextMuted}" />
+                        </TextBlock>
+                        <TextBlock Margin="0,8,0,0">
+                            <Run Text="تصميم وتطوير: " Foreground="{StaticResource TextMuted}" /><Run Text="{Binding Author, Mode=OneWay}" FontWeight="SemiBold" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                   Text="مشروع مفتوح المصدر برخصة MIT. يمكنك استخدامه وتعديله بشرط ذكر اسم المؤلف والرخصة." />
+                        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0" FlowDirection="LeftToRight" HorizontalAlignment="Left" Text="{Binding Copyright, Mode=OneWay}" />
+                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenRepositoryCommand}" HorizontalAlignment="Left" Margin="0,14,0,0" ToolTip="{Binding RepositoryUrl}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE774;" Style="{StaticResource Icon}" Margin="0,0,8,0" />
+                                <TextBlock Text="صفحة المشروع على GitHub" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </DockPanel>
             </Border>
         </StackPanel>
     </ScrollViewer>

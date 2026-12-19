@@ -38,6 +38,8 @@ public partial class MainWindow : Window
         }
     }
 
+    void Credit_Click(object sender, RoutedEventArgs e) => Services.AppInfo.OpenRepository();
+
     // Navigate on selection (mouse, keyboard or screen reader alike).
     void Nav_Checked(object sender, RoutedEventArgs e)
     {

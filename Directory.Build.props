@@ -1,0 +1,14 @@
+<Project>
+  <!-- Authorship and version, stamped into every built file (right-click SSA.exe > Properties > Details). -->
+  <PropertyGroup>
+    <Version>5.0.0</Version>
+    <Authors>Ali Qassim</Authors>
+    <Company>Ali Qassim</Company>
+    <Copyright>Copyright © 2025-2026 Ali Qassim. MIT License.</Copyright>
+    <Description>SSA - Smart Student Attendance: barcode attendance for university lecturers.</Description>
+    <RepositoryUrl>https://github.com/AliQassim2/SSA</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/AliQassim2/SSA</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>

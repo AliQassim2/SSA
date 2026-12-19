@@ -20,7 +20,13 @@ public sealed partial class SettingsViewModel : PageViewModel
     [ObservableProperty] string thresholdError = "";
 
     public string DatabasePath => S.Store.Db.FilePath;
-    public string Version => "5.0";
+    public string Version => AppInfo.Version;
+    public string Author => AppInfo.Author;
+    public string Copyright => AppInfo.Copyright;
+    public string RepositoryUrl => AppInfo.RepositoryUrl;
+
+    [RelayCommand]
+    void OpenRepository() => AppInfo.OpenRepository();
 
     public SettingsViewModel(AppServices services) : base(services)
     {
