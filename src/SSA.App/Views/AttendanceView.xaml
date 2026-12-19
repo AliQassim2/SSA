@@ -284,10 +284,10 @@
                         <!-- camera -->
                         <Border Height="1" Background="{StaticResource Border}" Margin="0,18" />
                         <DockPanel>
-                            <ToggleButton DockPanel.Dock="Right" IsChecked="{Binding CameraOn, Mode=OneWay}" Command="{Binding ToggleCameraCommand}" Cursor="Hand"
+                            <Button DockPanel.Dock="Right" Command="{Binding ToggleCameraCommand}" Cursor="Hand"
                                           FocusVisualStyle="{x:Null}">
-                                <ToggleButton.Template>
-                                    <ControlTemplate TargetType="ToggleButton">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
                                         <Border x:Name="Bd" CornerRadius="10" Padding="12,7" Background="{StaticResource AccentSoft}">
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="&#xE722;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource Accent}" Margin="0,0,6,0" />
@@ -295,15 +295,15 @@
                                             </StackPanel>
                                         </Border>
                                         <ControlTemplate.Triggers>
-                                            <Trigger Property="IsChecked" Value="True">
+                                            <DataTrigger Binding="{Binding CameraOn}" Value="True">
                                                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource DangerSoft}" />
                                                 <Setter TargetName="Txt" Property="Text" Value="إيقاف" />
                                                 <Setter TargetName="Txt" Property="Foreground" Value="{StaticResource Danger}" />
-                                            </Trigger>
+                                            </DataTrigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
-                                </ToggleButton.Template>
-                            </ToggleButton>
+                                </Button.Template>
+                            </Button>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="الكامرة" Style="{StaticResource SectionTitle}" />
                                 <TextBlock Text="وجّه الكامرة نحو باركود الهوية" Style="{StaticResource Muted}" FontSize="12" />

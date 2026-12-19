@@ -235,40 +235,51 @@ public sealed partial class AttendanceViewModel : PageViewModel
 
     // ---------------- camera ----------------
 
+    bool refreshingCameras;
+
     [RelayCommand]
     async Task ToggleCamera()
     {
         if (CameraOn) { await StopCameraAsync(); return; }
-        Cameras.Clear();
-        foreach (var c in await Task.Run(CameraService.List)) Cameras.Add(c);
-        if (Cameras.Count == 0)
+        var found = await Task.Run(CameraService.List);
+        if (found.Count == 0)
         {
             S.Toasts.Show("لا توجد كامرة متصلة بالحاسبة", error: true);
             return;
         }
-        SelectedCamera ??= Cameras[0];
-        if (SelectedCamera.Index >= Cameras.Count) SelectedCamera = Cameras[0];
+        string? previous = SelectedCamera?.Name;
+        refreshingCameras = true;
+        try
+        {
+            Cameras.Clear();
+            foreach (var c in found) Cameras.Add(c);
+            SelectedCamera = found.FirstOrDefault(c => c.Name == previous) ?? found[0];
+        }
+        finally { refreshingCameras = false; }
         await StartCameraAsync();
     }
 
     async Task StartCameraAsync()
     {
-        if (SelectedCamera == null) return;
+        var cam = SelectedCamera;
+        if (cam == null) return;
+        CameraOn = true;
+        CameraFrame = null;
         try
         {
-            CameraOn = true;
-            await camera.StartAsync(SelectedCamera.Index);
+            await camera.StartAsync(cam);
         }
         catch (Exception e)
         {
+            if (SelectedCamera != cam) return; // the user already picked another camera
             CameraOn = false;
-            S.Toasts.Show("تعذر تشغيل الكامرة: " + e.Message, error: true);
+            S.Toasts.Show(e is CameraException ? e.Message : "تعذر تشغيل الكامرة: " + e.Message, error: true);
         }
     }
 
     partial void OnSelectedCameraChanged(CameraInfo? value)
     {
-        if (CameraOn && value != null) _ = StartCameraAsync();
+        if (!refreshingCameras && CameraOn && value != null) _ = StartCameraAsync();
     }
 
     public async Task StopCameraAsync()
