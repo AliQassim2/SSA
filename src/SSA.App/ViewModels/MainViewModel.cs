@@ -83,7 +83,8 @@ public sealed partial class MainViewModel : ObservableObject
         }
         Page = target;
         Current = next;
-        await next.OnShowAsync();
+        try { await next.OnShowAsync(); }
+        catch (Exception e) { await Services.Dialogs.AlertAsync("تعذر فتح الصفحة", e.ToString(), danger: true); }
     }
 
     /// <summary>Asked when the window is closing. False keeps it open.</summary>

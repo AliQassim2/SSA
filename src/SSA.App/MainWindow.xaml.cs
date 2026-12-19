@@ -38,6 +38,13 @@ public partial class MainWindow : Window
         }
     }
 
+    // Navigate on selection (mouse, keyboard or screen reader alike).
+    void Nav_Checked(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.RadioButton { CommandParameter: string target } && Vm != null && Vm.Page != target)
+            Vm.NavigateCommand.Execute(target);
+    }
+
     void Close_Click(object sender, RoutedEventArgs e) => Close();
     void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     void Maximize_Click(object sender, RoutedEventArgs e) =>

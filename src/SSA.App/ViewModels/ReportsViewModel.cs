@@ -21,23 +21,27 @@ public sealed partial class ReportsViewModel : PageViewModel
     [ObservableProperty] IReadOnlyList<LevelCount> levels = [];
     [ObservableProperty] int days;
     [ObservableProperty] int students;
+    [ObservableProperty] bool isLoading = true;
 
     AttendanceReport? report;
 
     public ReportsViewModel(AppServices services) : base(services) { }
 
     StudyGroup Group => IsMorning ? StudyGroup.Morning : StudyGroup.Evening;
-    public bool IsEmpty => Students == 0;
+    public bool IsEmpty => Students == 0 && !IsLoading;
 
     public override Task OnShowAsync() => LoadAsync();
     partial void OnIsMorningChanged(bool value) => _ = LoadAsync();
     partial void OnSearchChanged(string value) => ApplyFilter();
     partial void OnStudentsChanged(int value) => OnPropertyChanged(nameof(IsEmpty));
+    partial void OnIsLoadingChanged(bool value) => OnPropertyChanged(nameof(IsEmpty));
 
     async Task LoadAsync()
     {
         var group = Group;
+        IsLoading = true;
         var result = await Run(() => (S.Store.Report(group), S.Store.GetThresholds()));
+        IsLoading = false;
         if (result.Item1 == null) return;
         report = result.Item1;
         var t = result.Item2;

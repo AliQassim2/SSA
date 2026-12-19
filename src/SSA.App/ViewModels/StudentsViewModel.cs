@@ -54,6 +54,8 @@ public sealed partial class StudentsViewModel : PageViewModel
 
     StudyGroup Group => IsMorning ? StudyGroup.Morning : StudyGroup.Evening;
     public int Count => Rows.Count;
+    bool loaded;
+    public bool IsEmpty => loaded && Rows.Count == 0;
 
     public override Task OnShowAsync() => LoadAsync();
     partial void OnIsMorningChanged(bool value) => _ = LoadAsync();
@@ -66,7 +68,9 @@ public sealed partial class StudentsViewModel : PageViewModel
         Rows.Clear();
         int n = 1;
         foreach (var s in list) Rows.Add(new StudentRow(s, n++));
+        loaded = true;
         OnPropertyChanged(nameof(Count));
+        OnPropertyChanged(nameof(IsEmpty));
     }
 
     [RelayCommand]

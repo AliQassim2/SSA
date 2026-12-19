@@ -502,8 +502,4 @@
         </Setter>
     </Style>
 
-    <!-- Default font for everything -->
-    <Style TargetType="{x:Type TextBlock}">
-        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
-    </Style>
 </ResourceDictionary>

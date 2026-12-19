@@ -2,10 +2,10 @@
 
 A Windows desktop app that takes class attendance by **scanning the barcode on each student's university ID card**, either with a USB barcode scanner or with a webcam. Built by Computer Science students at the University of Karbala to replace paper roll-calls.
 
-> نظام حضور وغياب للطلاب بقراءة باركود الهوية الجامعية — C# WinForms + SQLite
+> نظام حضور وغياب للطلاب بقراءة باركود الهوية الجامعية — C# WPF (.NET 10) + SQLite
 
-![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.7.2-512BD4)
-![WinForms](https://img.shields.io/badge/UI-WinForms-0078D6)
+![C#](https://img.shields.io/badge/C%23-.NET%2010-512BD4)
+![WPF](https://img.shields.io/badge/UI-WPF-0078D6)
 ![SQLite](https://img.shields.io/badge/DB-SQLite-003B57)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -18,17 +18,17 @@ SSA turns this into a few seconds per student: students show their ID card, the 
 ## Features
 
 - **Barcode attendance**
-  - USB / keyboard-wedge barcode scanners (the app listens for the card number followed by Enter).
-  - Webcam scanning via AForge + ZXing, with camera selection.
-  - Live counters for present / absent, and a guard against recording the same day twice.
-- **Two student groups** — a toggle switches between two separate lists (e.g. morning and evening study), each with its own students and records.
-- **Student management** — add, edit, delete students, or import a whole class list from an Excel file.
-- **Daily records** — review and edit any day's attendance (with notes per student), or delete a day.
-- **Absence report** — a per-student matrix of all lecture dates, with the total number of absences.
-- **Warning levels** — five configurable thresholds (notice, first warning, second warning, final warning, dismissal); the report highlights students who reach each level.
-- **Excel export** of daily records and the absence report (ClosedXML).
-- **Arabic UI**, borderless custom-styled windows.
-- **Per-machine activation** tied to the lecturer's name and the PC's CPU ID.
+  - USB / keyboard-wedge scanners: the card number goes to the scan box from anywhere on the page, Enter marks the student present.
+  - Webcam scanning (FlashCap + ZXing) with camera selection and an aiming frame.
+  - Instant feedback (name, already-scanned, unknown card), live counters and attendance rate.
+- **Two student groups** — morning and evening lists, each with its own students and records.
+- **Students** — add, edit, delete, search, and import a class list from Excel (add to or replace the list); a blank Excel template is one click away.
+- **Records** — every saved day, newest first, with export to Excel or delete.
+- **Report & warnings** — a per-student matrix of all days (✓ / ✗), total absences, and five configurable warning levels (notice → dismissal) with a summary per level.
+- **Excel export** of a day (one sheet per group) and of the full report, right-to-left and formatted.
+- **Safe editing** — unsaved changes are never lost silently: switching day, group, page or closing asks to save. `Ctrl+S` saves.
+- **Modern, responsive Arabic UI** — right-to-left layout, sidebar that collapses to icons on small screens, side-by-side or stacked layout depending on width, sharp at any DPI.
+- **Backup** of the database from Settings, and **per-machine activation** (keys from the v4 app still work).
 
 ## Screenshots
 
@@ -42,43 +42,53 @@ SSA turns this into a few seconds per student: students show their ID card, the 
 
 | Area | Library |
 |---|---|
-| Language / UI | C#, Windows Forms, .NET Framework 4.7.2 |
-| Database | SQLite via `Microsoft.Data.Sqlite` 8.0 |
-| Camera | AForge.Video.DirectShow 2.2.5 |
-| Barcode decoding | ZXing.Net 0.16.9 |
-| Excel import | ExcelDataReader 3.6 |
-| Excel export | ClosedXML 0.102 |
-| UI controls | Krypton Toolkit 5.550 (NuGet) |
+| Language / UI | C# 14, WPF, .NET 10 (LTS) |
+| MVVM | CommunityToolkit.Mvvm |
+| Database | SQLite via `Microsoft.Data.Sqlite` |
+| Camera | FlashCap |
+| Barcode decoding | ZXing.Net |
+| Excel import / export | ClosedXML |
+| Tests | xUnit |
 
 ## Project structure
 
 ```
-Login.sln
-Login/
-├── Program.cs            entry point → Home2
-├── Home2.cs              main window: scanning, today's list, navigation, activation check
-├── StudentShow.cs        student list: add / edit / delete / import from Excel
-├── add_updata.cs         add / edit student dialog
-├── DataShow.cs           attendance records by date, edit, delete, export
-├── Student_reports.cs    absence matrix per student + warning highlighting + export
-├── alarms.cs             configure the five warning thresholds
-├── activate.cs           activation dialog (lecturer name + CPU ID)
-├── DB_Functions.cs       SQLite data-access helpers (connection string: SSA.db)
-└── Resources/            icons and images
+SSA.sln
+src/
+├── SSA.Core/            no UI: everything testable
+│   ├── Database.cs      opens SSA.db, creates/migrates the schema
+│   ├── SsaStore.cs      students, attendance, report, thresholds, activation
+│   ├── ExcelService.cs  import class lists, export days and reports
+│   └── Models.cs, Dates.cs
+└── SSA.App/             WPF application
+    ├── MainWindow       custom title bar, sidebar, dialogs and notifications
+    ├── Views/           Attendance, Records, Students, Reports, Settings
+    ├── ViewModels/      the logic behind each page
+    ├── Services/        camera, dialogs, notifications, machine id
+    └── Themes/          colours, buttons, inputs, tables, toggle switch
+tests/
+└── SSA.Core.Tests/      23 tests for data, report, Excel and activation
 ```
 
 ## Build and run
 
-**Requirements:** Windows, Visual Studio 2019/2022 with the ".NET desktop development" workload, .NET Framework 4.7.2, a webcam or USB barcode scanner.
+**Requirements:** Windows 10/11, [.NET 10 SDK](https://dotnet.microsoft.com/download), a USB barcode scanner or a webcam.
 
-1. Clone the repo and open `Login.sln` in Visual Studio.
-2. Restore NuGet packages (right-click the solution → *Restore NuGet Packages*). This also brings in the [Krypton Toolkit](https://github.com/Krypton-Suite/Standard-Toolkit) UI controls.
-3. Build and run (F5). On first start the app creates an empty `SSA.db` next to the executable (`Login/bin/Debug/`) with the schema below. The database is never committed: it holds real student data.
-4. Open **التفعيل** (activation) to register the lecturer.
+```powershell
+dotnet run --project src/SSA.App
+```
+
+```powershell
+dotnet test
+```
+
+Or open `SSA.sln` in Visual Studio 2022 (17.14+) or VS Code with the C# Dev Kit.
+
+On first start the app creates the database at `%LOCALAPPDATA%\SSA\SSA.db` (an existing `SSA.db` next to the program is used instead, so old installs keep their data). Open **الإعدادات** to activate the program. The database is never committed: it holds real student data.
 
 ### Database schema
 
-Created automatically by `DB_Functions.EnsureSchema()`:
+Created and migrated automatically by `Database` (same format as v4, so existing databases open as they are):
 
 ```sql
 CREATE TABLE students (
@@ -108,26 +118,29 @@ CREATE TABLE Alarms (a1 INTEGER, a2 INTEGER, a3 INTEGER, a4 INTEGER, a5 INTEGER)
 CREATE TABLE activate (userNum TEXT, Name TEXT, cpuID TEXT, active TEXT);
 ```
 
+
 ## Version history
 
-The project went through four iterations. Each is kept as its own snapshot (`version-1` … `version-4`); `main` holds the latest.
+The project went through several iterations. v1–v4 are kept as their own snapshots (`version-1` … `version-4`); `main` holds the latest.
 
 | Version | Highlights |
 |---|---|
 | **v1** | First prototype (`SSA-2` project). Forms for stages/classes, subjects and a teacher screen, camera + barcode scanning, Excel import/export. Local SQLite through `System.Data.SQLite` / Entity Framework 6. |
 | **v2** | Rewritten as the `Login` solution with a new UI. Moved to **SQL Server**. Added sign-up/login, teachers and lessons screens, `Home2` main window, `StudentShow`, `DataShow`. |
 | **v3** | Experimental branch on SQL Server: a different set of screens (`Home`, `ControlUser`, `Page_Edite`, `page_show`) and a `.bacpac` database export. |
-| **v4** (current) | Back to **SQLite** (`Microsoft.Data.Sqlite`) so it runs with no database server. Dropped login/teachers/lessons in favour of a single-lecturer flow with activation. Added the absence report, configurable warning levels (`alarms`), Excel import of class lists, and a redesigned `Home2`. |
+| **v4** | Back to **SQLite** so it runs with no database server. Single-lecturer flow with activation, absence report, configurable warning levels, Excel import of class lists (WinForms, .NET Framework 4.7.2). |
+| **v5** (current) | New **WPF / .NET 10** app with a modern, responsive right-to-left design; logic moved to a tested `SSA.Core` library; parameterised SQL, ISO dates, transactional saving, faster report, safer Excel import, database backup. Reads v4 databases and activation keys. |
 
 ## Known limitations
 
-- The camera scanner (AForge) has not been tested in this round; the USB scanner path has.
+- The webcam path has not been tested on real camera hardware yet; the USB scanner path has.
 - Activation is a hash check whose inputs are visible in the source, so it is not real copy protection.
-- No installer yet.
+- No installer yet (`dotnet publish` produces a folder to copy).
 
-## Roadmap idea
+## Roadmap
 
-A web version (Laravel + Vue) where lecturers scan student IDs with a phone camera, with a shared database across lecturers and departments.
+- Sync between computers: keep SQLite locally and sync to a small server (e.g. Node) when online.
+- A web version (Laravel + Vue) where lecturers scan student IDs with a phone camera.
 
 ## License
 

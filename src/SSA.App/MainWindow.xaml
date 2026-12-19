@@ -89,31 +89,31 @@
                         <RadioButton Style="{StaticResource NavItem}" Tag="&#xEE6F;" ToolTip="تسجيل الحضور" GroupName="nav"
                                      IsEnabled="{Binding IsActivated}"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=attendance}"
-                                     Command="{Binding NavigateCommand}" CommandParameter="attendance">
+                                     CommandParameter="attendance" Checked="Nav_Checked">
                             <TextBlock Text="تسجيل الحضور" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
                         </RadioButton>
                         <RadioButton Style="{StaticResource NavItem}" Tag="&#xE787;" ToolTip="السجلات" GroupName="nav"
                                      IsEnabled="{Binding IsActivated}"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=records}"
-                                     Command="{Binding NavigateCommand}" CommandParameter="records">
+                                     CommandParameter="records" Checked="Nav_Checked">
                             <TextBlock Text="السجلات" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
                         </RadioButton>
                         <RadioButton Style="{StaticResource NavItem}" Tag="&#xE716;" ToolTip="الطلاب" GroupName="nav"
                                      IsEnabled="{Binding IsActivated}"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=students}"
-                                     Command="{Binding NavigateCommand}" CommandParameter="students">
+                                     CommandParameter="students" Checked="Nav_Checked">
                             <TextBlock Text="الطلاب" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
                         </RadioButton>
                         <RadioButton Style="{StaticResource NavItem}" Tag="&#xE9D2;" ToolTip="التقارير والإنذارات" GroupName="nav"
                                      IsEnabled="{Binding IsActivated}"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=reports}"
-                                     Command="{Binding NavigateCommand}" CommandParameter="reports">
+                                     CommandParameter="reports" Checked="Nav_Checked">
                             <TextBlock Text="التقارير" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
                         </RadioButton>
                         <Border Height="1" Background="#2E2D57" Margin="6,12" />
                         <RadioButton Style="{StaticResource NavItem}" Tag="&#xE713;" ToolTip="الإعدادات" GroupName="nav"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=settings}"
-                                     Command="{Binding NavigateCommand}" CommandParameter="settings">
+                                     CommandParameter="settings" Checked="Nav_Checked">
                             <TextBlock Text="الإعدادات" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
                         </RadioButton>
                     </StackPanel>
