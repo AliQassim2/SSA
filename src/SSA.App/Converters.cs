@@ -66,10 +66,10 @@ public sealed class ScanStatusIcon : IValueConverter
 {
     public object Convert(object value, Type t, object p, CultureInfo c) => value switch
     {
-        ScanStatus.Success => "\uE73E",
-        ScanStatus.Already => "\uE946",
-        ScanStatus.Unknown => "\uE711",
-        _ => "\uEE6F",
+        ScanStatus.Success => "user-check",
+        ScanStatus.Already => "repeat",
+        ScanStatus.Unknown => "user-x",
+        _ => "scan",
     };
     public object ConvertBack(object value, Type t, object p, CultureInfo c) => throw new NotSupportedException();
 }

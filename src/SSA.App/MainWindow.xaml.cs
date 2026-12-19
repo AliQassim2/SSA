@@ -12,7 +12,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         SizeChanged += (_, _) => UpdateCompact();
-        StateChanged += (_, _) => MaxButton.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
+        StateChanged += (_, _) => MaxButton.Content = WindowState == WindowState.Maximized ? "win-restore" : "win-max";
         // Open at a comfortable size for the screen it is on.
         var area = SystemParameters.WorkArea;
         Width = Math.Min(1360, area.Width * 0.9);

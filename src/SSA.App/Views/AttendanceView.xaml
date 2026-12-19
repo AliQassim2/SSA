@@ -63,28 +63,28 @@
             <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
                 <Border Style="{StaticResource SegmentHost}" Margin="0,4,12,4" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <RadioButton Style="{StaticResource Segment}" Content="صباحي" IsChecked="{Binding IsMorning}" />
-                        <RadioButton Style="{StaticResource Segment}" Content="مسائي" IsChecked="{Binding IsMorning, Converter={StaticResource Not}}" />
+                        <RadioButton Style="{StaticResource Segment}" Content="صباحي" Tag="sun" IsChecked="{Binding IsMorning}" />
+                        <RadioButton Style="{StaticResource Segment}" Content="مسائي" Tag="moon" IsChecked="{Binding IsMorning, Converter={StaticResource Not}}" />
                     </StackPanel>
                 </Border>
                 <!-- date: previous / pick / next -->
                 <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="10"
                         Margin="0,4,12,4" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <Button Style="{StaticResource IconButton}" Content="&#xE76C;" ToolTip="اليوم السابق" Click="PrevDay_Click" />
+                        <Button Style="{StaticResource IconButton}" Content="chevron-right" ToolTip="اليوم السابق" Click="PrevDay_Click" />
                         <ToggleButton x:Name="DateToggle" Cursor="Hand" Padding="8,0" Background="Transparent" BorderThickness="0" FocusVisualStyle="{x:Null}">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
                                     <Border Background="Transparent" Padding="{TemplateBinding Padding}">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xE787;" Style="{StaticResource Icon}" Foreground="{StaticResource Accent}" Margin="0,0,8,0" />
+                                            <app:Ico Kind="calendar" Size="16" Foreground="{StaticResource Accent}" Margin="0,0,8,0" />
                                             <TextBlock Text="{Binding Date, StringFormat=dd-MM-yyyy}" FontWeight="SemiBold" VerticalAlignment="Center" FlowDirection="LeftToRight" />
                                         </StackPanel>
                                     </Border>
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
-                        <Button Style="{StaticResource IconButton}" Content="&#xE76B;" ToolTip="اليوم التالي" Click="NextDay_Click" />
+                        <Button Style="{StaticResource IconButton}" Content="chevron-left" ToolTip="اليوم التالي" Click="NextDay_Click" />
                     </StackPanel>
                 </Border>
                 <Popup IsOpen="{Binding IsChecked, ElementName=DateToggle}" PlacementTarget="{Binding ElementName=DateToggle}" StaysOpen="False"
@@ -102,7 +102,7 @@
                         <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}" />
                     </Button.Style>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" Margin="0,0,8,0" />
+                        <app:Ico Kind="save" Size="16" Margin="0,0,8,0" />
                         <TextBlock Text="حفظ الحضور" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
@@ -113,8 +113,8 @@
         <UniformGrid x:Name="Stats" Grid.Row="1" Rows="1" Columns="4" Margin="-8,0,-8,18">
             <Border Style="{StaticResource Card}" Margin="8,0" Padding="18,14">
                 <DockPanel>
-                    <Border DockPanel.Dock="Right" Width="42" Height="42" CornerRadius="12" Background="{StaticResource AccentSoft}">
-                        <TextBlock Text="&#xE716;" Style="{StaticResource Icon}" Foreground="{StaticResource Accent}" FontSize="18" HorizontalAlignment="Center" />
+                    <Border DockPanel.Dock="Right" Width="50" Height="50" CornerRadius="15" Background="{StaticResource AccentSoft}">
+                        <app:Ico Kind="users" Foreground="{StaticResource Accent}" Size="22" HorizontalAlignment="Center" />
                     </Border>
                     <StackPanel>
                         <TextBlock Text="عدد الطلاب" Style="{StaticResource Muted}" />
@@ -124,8 +124,8 @@
             </Border>
             <Border Style="{StaticResource Card}" Margin="8,0" Padding="18,14">
                 <DockPanel>
-                    <Border DockPanel.Dock="Right" Width="42" Height="42" CornerRadius="12" Background="{StaticResource SuccessSoft}">
-                        <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" Foreground="{StaticResource Success}" FontSize="18" HorizontalAlignment="Center" />
+                    <Border DockPanel.Dock="Right" Width="50" Height="50" CornerRadius="15" Background="{StaticResource SuccessSoft}">
+                        <app:Ico Kind="user-check" Foreground="{StaticResource Success}" Size="22" HorizontalAlignment="Center" />
                     </Border>
                     <StackPanel>
                         <TextBlock Text="الحاضرون" Style="{StaticResource Muted}" />
@@ -135,8 +135,8 @@
             </Border>
             <Border Style="{StaticResource Card}" Margin="8,0" Padding="18,14">
                 <DockPanel>
-                    <Border DockPanel.Dock="Right" Width="42" Height="42" CornerRadius="12" Background="{StaticResource DangerSoft}">
-                        <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" Foreground="{StaticResource Danger}" FontSize="18" HorizontalAlignment="Center" />
+                    <Border DockPanel.Dock="Right" Width="50" Height="50" CornerRadius="15" Background="{StaticResource DangerSoft}">
+                        <app:Ico Kind="user-x" Foreground="{StaticResource Danger}" Size="22" HorizontalAlignment="Center" />
                     </Border>
                     <StackPanel>
                         <TextBlock Text="الغائبون" Style="{StaticResource Muted}" />
@@ -146,8 +146,8 @@
             </Border>
             <Border Style="{StaticResource Card}" Margin="8,0" Padding="18,14">
                 <DockPanel>
-                    <Border DockPanel.Dock="Right" Width="42" Height="42" CornerRadius="12" Background="{StaticResource WarningSoft}">
-                        <TextBlock Text="&#xE9D2;" Style="{StaticResource Icon}" Foreground="{StaticResource Warning}" FontSize="18" HorizontalAlignment="Center" />
+                    <Border DockPanel.Dock="Right" Width="50" Height="50" CornerRadius="15" Background="{StaticResource WarningSoft}">
+                        <app:Ico Kind="percent" Foreground="{StaticResource Warning}" Size="22" HorizontalAlignment="Center" />
                     </Border>
                     <StackPanel>
                         <TextBlock Text="نسبة الحضور" Style="{StaticResource Muted}" />
@@ -178,18 +178,18 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="قائمة الطلاب" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
-                        <TextBox Grid.Column="1" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Tag="بحث بالاسم أو رقم البطاقة..."
+                        <TextBox Style="{StaticResource SearchBox}" Grid.Column="1" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Tag="بحث بالاسم أو رقم البطاقة..."
                                  Margin="16,0" MaxWidth="320" HorizontalAlignment="Stretch" />
                         <StackPanel Grid.Column="2" Orientation="Horizontal">
                             <Button Style="{StaticResource SecondaryButton}" Height="34" Padding="12,0" Command="{Binding MarkAllCommand}" CommandParameter="true" ToolTip="تأشير الطلاب الظاهرين كحاضرين">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Success}" Margin="0,0,6,0" />
+                                    <app:Ico Kind="check" Size="15" Foreground="{StaticResource Success}" Margin="0,0,6,0" />
                                     <TextBlock Text="حضور الكل" />
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource SecondaryButton}" Height="34" Padding="12,0" Margin="8,0,0,0" Command="{Binding MarkAllCommand}" CommandParameter="false" ToolTip="تأشير الطلاب الظاهرين كغائبين">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Danger}" Margin="0,0,6,0" />
+                                    <app:Ico Kind="x" Size="15" Foreground="{StaticResource Danger}" Margin="0,0,6,0" />
                                     <TextBlock Text="غياب الكل" />
                                 </StackPanel>
                             </Button>
@@ -245,7 +245,7 @@
                         <!-- empty state -->
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24"
                                     Visibility="{Binding Total, Converter={StaticResource NoValueToVis}}">
-                            <TextBlock Text="&#xE716;" Style="{StaticResource Icon}" FontSize="40" Foreground="#C9CCDD" HorizontalAlignment="Center" />
+                            <app:Ico Kind="users" Size="40" Foreground="#C9CCDD" HorizontalAlignment="Center" />
                             <TextBlock Text="لا يوجد طلاب في هذه القائمة" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" Margin="0,12,0,4" />
                             <TextBlock Text="أضف الطلاب أو استوردهم من Excel من صفحة الطلاب" Style="{StaticResource Muted}" HorizontalAlignment="Center" />
                         </StackPanel>
@@ -263,7 +263,7 @@
                         <Border CornerRadius="12" Padding="14" Margin="0,12,0,12" Background="{Binding ScanStatus, Converter={StaticResource ScanBrush}, ConverterParameter=soft}">
                             <DockPanel>
                                 <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="22" Background="{Binding ScanStatus, Converter={StaticResource ScanBrush}}">
-                                    <TextBlock Text="{Binding ScanStatus, Converter={StaticResource ScanIcon}}" Style="{StaticResource Icon}" Foreground="White" FontSize="18" HorizontalAlignment="Center" />
+                                    <app:Ico Kind="{Binding ScanStatus, Converter={StaticResource ScanIcon}}" Foreground="White" Size="22" HorizontalAlignment="Center" />
                                 </Border>
                                 <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding ScanTitle}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis" />
@@ -290,7 +290,7 @@
                                     <ControlTemplate TargetType="Button">
                                         <Border x:Name="Bd" CornerRadius="10" Padding="12,7" Background="{StaticResource AccentSoft}">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="&#xE722;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource Accent}" Margin="0,0,6,0" />
+                                                <app:Ico Kind="camera" Size="16" Foreground="{StaticResource Accent}" Margin="0,0,6,0" />
                                                 <TextBlock x:Name="Txt" Text="تشغيل" Foreground="{StaticResource Accent}" FontWeight="SemiBold" />
                                             </StackPanel>
                                         </Border>

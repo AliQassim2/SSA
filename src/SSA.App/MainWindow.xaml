@@ -1,9 +1,10 @@
 <Window x:Class="SSA.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:SSA.App"
         xmlns:vm="clr-namespace:SSA.App.ViewModels"
         xmlns:svc="clr-namespace:SSA.App.Services"
-        Title="SSA - نظام الحضور الذكي" Icon="logo.jpeg"
+        Title="SSA - نظام الحضور الذكي" Icon="app.ico"
         FlowDirection="RightToLeft" FontFamily="{StaticResource UiFont}"
         Width="1280" Height="800" MinWidth="900" MinHeight="600"
         WindowStartupLocation="CenterScreen" Background="{StaticResource Background}"
@@ -38,7 +39,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- ===================== Sidebar ===================== -->
-            <Border Background="{StaticResource Sidebar}">
+            <Border Background="{StaticResource SidebarGradient}">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Width" Value="240" />
@@ -52,12 +53,12 @@
                 <DockPanel Margin="14,14,14,16">
                     <!-- logo -->
                     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="2,6,0,26" WindowChrome.IsHitTestVisibleInChrome="False">
-                        <Border Width="46" Height="46" CornerRadius="12" Background="White" ClipToBounds="True">
-                            <Image Source="logo.jpeg" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
-                        </Border>
+                        <Image Source="{StaticResource LogoMark}" Width="46" Height="46">
+                            <Image.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.45" Color="#000000" /></Image.Effect>
+                        </Image>
                         <StackPanel Margin="12,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsCompact, Converter={StaticResource NotBoolToVis}}">
-                            <TextBlock Text="SSA" Foreground="White" FontSize="19" FontWeight="Bold" />
-                            <TextBlock Text="نظام الحضور الذكي" Foreground="#9C9BC4" FontSize="12" />
+                            <TextBlock Text="SSA" Foreground="White" FontSize="21" FontWeight="Bold" />
+                            <TextBlock Text="Smart Student Attendance" Foreground="#A9A7D6" FontSize="11" FlowDirection="LeftToRight" HorizontalAlignment="Right" />
                         </StackPanel>
                     </StackPanel>
 
@@ -81,7 +82,7 @@
 
                                     <Trigger Property="IsMouseOver" Value="True">
 
-                                        <Setter TargetName="Bd" Property="Background" Value="#26254B" />
+                                        <Setter TargetName="Bd" Property="Background" Value="#14FFFFFF" />
 
                                     </Trigger>
 
@@ -114,28 +115,28 @@
 
                     <!-- navigation -->
                     <StackPanel>
-                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xEE6F;" ToolTip="تسجيل الحضور" GroupName="nav"
+                        <RadioButton Style="{StaticResource NavItem}" Tag="scan" ToolTip="تسجيل الحضور" GroupName="nav"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=attendance}"
                                      CommandParameter="attendance" Checked="Nav_Checked">
                             <TextBlock Text="تسجيل الحضور" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
                         </RadioButton>
-                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE787;" ToolTip="السجلات" GroupName="nav"
+                        <RadioButton Style="{StaticResource NavItem}" Tag="records" ToolTip="السجلات" GroupName="nav"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=records}"
                                      CommandParameter="records" Checked="Nav_Checked">
                             <TextBlock Text="السجلات" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
                         </RadioButton>
-                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE716;" ToolTip="الطلاب" GroupName="nav"
+                        <RadioButton Style="{StaticResource NavItem}" Tag="users" ToolTip="الطلاب" GroupName="nav"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=students}"
                                      CommandParameter="students" Checked="Nav_Checked">
                             <TextBlock Text="الطلاب" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
                         </RadioButton>
-                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE9D2;" ToolTip="التقارير والإنذارات" GroupName="nav"
+                        <RadioButton Style="{StaticResource NavItem}" Tag="chart" ToolTip="التقارير والإنذارات" GroupName="nav"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=reports}"
                                      CommandParameter="reports" Checked="Nav_Checked">
                             <TextBlock Text="التقارير" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
                         </RadioButton>
-                        <Border Height="1" Background="#2E2D57" Margin="6,12" />
-                        <RadioButton Style="{StaticResource NavItem}" Tag="&#xE713;" ToolTip="الإعدادات" GroupName="nav"
+                        <Border Height="1" Background="#1AFFFFFF" Margin="8,12" />
+                        <RadioButton Style="{StaticResource NavItem}" Tag="settings" ToolTip="الإعدادات" GroupName="nav"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=settings}"
                                      CommandParameter="settings" Checked="Nav_Checked">
                             <TextBlock Text="الإعدادات" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
@@ -155,9 +156,9 @@
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" FlowDirection="LeftToRight"
                                 WindowChrome.IsHitTestVisibleInChrome="True">
-                        <Button Style="{StaticResource ChromeCloseButton}" Content="&#xE8BB;" Click="Close_Click" ToolTip="إغلاق" />
-                        <Button x:Name="MaxButton" Style="{StaticResource ChromeButton}" Content="&#xE922;" Click="Maximize_Click" ToolTip="تكبير" />
-                        <Button Style="{StaticResource ChromeButton}" Content="&#xE921;" Click="Minimize_Click" ToolTip="تصغير" />
+                        <Button Style="{StaticResource ChromeCloseButton}" Content="win-close" Click="Close_Click" ToolTip="إغلاق" />
+                        <Button x:Name="MaxButton" Style="{StaticResource ChromeButton}" Content="win-max" Click="Maximize_Click" ToolTip="تكبير" />
+                        <Button Style="{StaticResource ChromeButton}" Content="win-min" Click="Minimize_Click" ToolTip="تصغير" />
                     </StackPanel>
                     <TextBlock Text="{Binding Current.Title}" VerticalAlignment="Center" Margin="28,0,0,0" FontSize="13" Foreground="{StaticResource TextMuted}" />
                 </DockPanel>

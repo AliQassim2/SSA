@@ -1,6 +1,7 @@
 <UserControl x:Class="SSA.App.Views.ReportsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:SSA.App"
              xmlns:vm="clr-namespace:SSA.App.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d"
@@ -26,13 +27,13 @@
             <WrapPanel Grid.Column="1" VerticalAlignment="Center">
                 <Border Style="{StaticResource SegmentHost}" Margin="0,4,12,4">
                     <StackPanel Orientation="Horizontal">
-                        <RadioButton Style="{StaticResource Segment}" Content="صباحي" IsChecked="{Binding IsMorning}" />
-                        <RadioButton Style="{StaticResource Segment}" Content="مسائي" IsChecked="{Binding IsMorning, Converter={StaticResource Not}}" />
+                        <RadioButton Style="{StaticResource Segment}" Content="صباحي" Tag="sun" IsChecked="{Binding IsMorning}" />
+                        <RadioButton Style="{StaticResource Segment}" Content="مسائي" Tag="moon" IsChecked="{Binding IsMorning, Converter={StaticResource Not}}" />
                     </StackPanel>
                 </Border>
                 <Button Style="{StaticResource PrimaryButton}" Command="{Binding ExportCommand}" Margin="0,4">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE896;" Style="{StaticResource Icon}" Margin="0,0,8,0" />
+                        <app:Ico Kind="download" Size="16" Margin="0,0,8,0" />
                         <TextBlock Text="تصدير Excel" />
                     </StackPanel>
                 </Button>
@@ -68,14 +69,14 @@
             <DockPanel>
                 <Grid DockPanel.Dock="Top" Margin="18,14,14,10">
                     <TextBlock Text="الحضور حسب اليوم" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
-                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Tag="بحث بالاسم..." Width="260" HorizontalAlignment="Right" />
+                    <TextBox Style="{StaticResource SearchBox}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Tag="بحث بالاسم..." Width="260" HorizontalAlignment="Right" />
                 </Grid>
                 <Grid>
                     <DataGrid x:Name="ReportGrid" ItemsSource="{Binding Table}" AutoGenerateColumns="True" IsReadOnly="True" Margin="6,0,6,6"
                               FrozenColumnCount="2" AutoGeneratingColumn="OnAutoGeneratingColumn" CanUserReorderColumns="False" />
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24"
                                 Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="&#xE9D2;" Style="{StaticResource Icon}" FontSize="40" Foreground="#C9CCDD" HorizontalAlignment="Center" />
+                        <app:Ico Kind="chart" Size="40" Foreground="#C9CCDD" HorizontalAlignment="Center" />
                         <TextBlock Text="لا توجد سجلات بعد" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" Margin="0,12,0,4" />
                         <TextBlock Text="سيظهر التقرير بعد حفظ حضور يوم واحد على الأقل" Style="{StaticResource Muted}" HorizontalAlignment="Center" />
                     </StackPanel>

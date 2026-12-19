@@ -42,13 +42,13 @@
 
     <!-- In-window dialog -->
     <DataTemplate DataType="{x:Type s:DialogViewModel}">
-        <Border Background="{StaticResource Surface}" CornerRadius="16" Padding="24" MinWidth="380" MaxWidth="560"
+        <Border Background="{StaticResource Surface}" CornerRadius="20" Padding="26" MinWidth="380" MaxWidth="560"
                 Effect="{StaticResource PopupShadow}" HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                    <Border Width="40" Height="40" CornerRadius="20" Background="{Binding Kind, Converter={StaticResource DialogBrush}, ConverterParameter=soft}">
-                        <TextBlock Text="{Binding Icon}" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center"
-                                   Foreground="{Binding Kind, Converter={StaticResource DialogBrush}}" />
+                    <Border Width="46" Height="46" CornerRadius="14" Background="{Binding Kind, Converter={StaticResource DialogBrush}, ConverterParameter=soft}">
+                        <app:Ico Kind="{Binding Icon}" Size="22" HorizontalAlignment="Center"
+                                 Foreground="{Binding Kind, Converter={StaticResource DialogBrush}}" />
                     </Border>
                     <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"
                                Foreground="{StaticResource Text}" />
@@ -83,10 +83,12 @@
 
     <!-- Toast -->
     <DataTemplate DataType="{x:Type s:Toast}">
-        <Border x:Name="Bd" CornerRadius="12" Padding="16,12" Margin="0,6,0,0" Background="#1C1B3A" Effect="{StaticResource PopupShadow}">
+        <Border x:Name="Bd" CornerRadius="16" Padding="10,10,18,10" Margin="0,6,0,0" Background="#1E1B4B" Effect="{StaticResource PopupShadow}">
             <StackPanel Orientation="Horizontal">
-                <TextBlock x:Name="Ic" Text="&#xE73E;" Style="{StaticResource Icon}" Foreground="#86EFAC" Margin="0,0,10,0" />
-                <TextBlock Text="{Binding Message}" Foreground="White" FontSize="14" TextWrapping="Wrap" MaxWidth="520" />
+                <Border x:Name="IcBg" Width="32" Height="32" CornerRadius="10" Background="#2622C55E" Margin="0,0,12,0">
+                    <app:Ico x:Name="Ic" Kind="check-circle" Size="18" Foreground="#86EFAC" HorizontalAlignment="Center" />
+                </Border>
+                <TextBlock Text="{Binding Message}" Foreground="White" FontSize="14" TextWrapping="Wrap" MaxWidth="520" VerticalAlignment="Center" />
             </StackPanel>
             <Border.RenderTransform><TranslateTransform x:Name="Slide" Y="20" /></Border.RenderTransform>
             <Border.Triggers>
@@ -104,8 +106,9 @@
         </Border>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsError}" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="#991B1B" />
-                <Setter TargetName="Ic" Property="Text" Value="&#xE783;" />
+                <Setter TargetName="Bd" Property="Background" Value="#7F1D1D" />
+                <Setter TargetName="IcBg" Property="Background" Value="#33F87171" />
+                <Setter TargetName="Ic" Property="Kind" Value="alert-circle" />
                 <Setter TargetName="Ic" Property="Foreground" Value="#FECACA" />
             </DataTrigger>
         </DataTemplate.Triggers>

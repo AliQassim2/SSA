@@ -16,7 +16,7 @@ public sealed partial class DialogViewModel : ObservableObject
     readonly TaskCompletionSource<string?> done = new();
     public string Title { get; init; } = "";
     public string Message { get; init; } = "";
-    public string Icon { get; init; } = "\uE946";
+    public string Icon { get; init; } = "info";
     public DialogKind Kind { get; init; }
     /// <summary>Optional extra content (e.g. a form view model with its own template).</summary>
     public object? Body { get; init; }
@@ -52,7 +52,7 @@ public sealed partial class DialogService(Window owner) : ObservableObject
             Title = title,
             Message = message,
             Kind = danger ? DialogKind.Danger : DialogKind.Normal,
-            Icon = danger ? "\uE7BA" : "\uE946",
+            Icon = danger ? "alert-triangle" : "info",
             Buttons = [new("إلغاء", "cancel"), new(confirmText, "ok", Primary: !danger, Danger: danger)],
         });
         return result == "ok";
@@ -63,7 +63,7 @@ public sealed partial class DialogService(Window owner) : ObservableObject
         Title = title,
         Message = message,
         Kind = danger ? DialogKind.Danger : DialogKind.Normal,
-        Icon = danger ? "\uE783" : "\uE946",
+        Icon = danger ? "alert-circle" : "info",
         Buttons = [new("حسناً", "ok", Primary: true)],
     });
 

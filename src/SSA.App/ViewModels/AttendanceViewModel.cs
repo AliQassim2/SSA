@@ -100,7 +100,7 @@ public sealed partial class AttendanceViewModel : PageViewModel
             {
                 Title = "تغييرات غير محفوظة",
                 Message = "سجّلت حضوراً لم يُحفظ بعد ليوم " + Dates.Display(loadedDay) + " (" + loadedGroup.Arabic() + "). هل تريد حفظه؟",
-                Icon = "\uE7BA",
+                Icon = "alert-triangle",
                 Buttons = [new("رجوع", "back"), new("تجاهل", "discard", Danger: true), new("حفظ", "save", Primary: true)],
             });
             if (choice is null or "back") { undo(); return; }
@@ -225,7 +225,7 @@ public sealed partial class AttendanceViewModel : PageViewModel
         {
             Title = "تغييرات غير محفوظة",
             Message = "هل تريد حفظ حضور " + Dates.Display(loadedDay) + " قبل المتابعة؟",
-            Icon = "\uE7BA",
+            Icon = "alert-triangle",
             Buttons = [new("رجوع", "back"), new("تجاهل", "discard", Danger: true), new("حفظ", "save", Primary: true)],
         });
         if (choice == "save") return await SaveCoreAsync();

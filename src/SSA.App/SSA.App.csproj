@@ -9,6 +9,7 @@
     <RootNamespace>SSA.App</RootNamespace>
     <Product>SSA - Smart Student Attendance</Product>
     <AssemblyTitle>SSA - Smart Student Attendance</AssemblyTitle>
+    <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
@@ -19,6 +20,6 @@
     <ProjectReference Include="..\SSA.Core\SSA.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="logo.jpeg" />
+    <Resource Include="app.ico" />
   </ItemGroup>
 </Project>

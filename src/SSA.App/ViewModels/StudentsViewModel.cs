@@ -91,7 +91,7 @@ public sealed partial class StudentsViewModel : PageViewModel
         var dialog = new DialogViewModel
         {
             Title = existing == null ? "إضافة طالب (" + group.Arabic() + ")" : "تعديل بيانات الطالب",
-            Icon = existing == null ? "\uE8FA" : "\uE70F",
+            Icon = existing == null ? "user-plus" : "edit",
             Body = form,
             Buttons = [new("إلغاء", "cancel"), new(existing == null ? "إضافة" : "حفظ", "ok", Primary: true)],
             CanClose = result =>
@@ -145,7 +145,7 @@ public sealed partial class StudentsViewModel : PageViewModel
             {
                 Title = "استيراد من Excel",
                 Message = "قائمة " + group.Arabic() + " فيها " + Rows.Count + " طالب. هل تريد إضافة طلاب الملف إليها، أم استبدال القائمة كاملة؟ الاستبدال يحذف الطلاب الحاليين وسجلات حضورهم.",
-                Icon = "\uE8B5",
+                Icon = "upload",
                 Buttons = [new("إلغاء", "cancel"), new("استبدال القائمة", "replace", Danger: true), new("إضافة", "add", Primary: true)],
             });
             if (mode is null or "cancel") return;

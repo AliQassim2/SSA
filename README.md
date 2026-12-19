@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" width="96" alt="SSA logo"></p>
+
 # SSA — Smart Student Attendance
 
 A Windows desktop app that takes class attendance by **scanning the barcode on each student's university ID card**, either with a USB barcode scanner or with a webcam. Built by Computer Science students at the University of Karbala to replace paper roll-calls.
@@ -27,6 +29,7 @@ SSA turns this into a few seconds per student: students show their ID card, the 
 - **Report & warnings** — a per-student matrix of all days (✓ / ✗), total absences, and five configurable warning levels (notice → dismissal) with a summary per level.
 - **Excel export** of a day (one sheet per group) and of the full report, right-to-left and formatted.
 - **Safe editing** — unsaved changes are never lost silently: switching day, group, page or closing asks to save. `Ctrl+S` saves.
+- **Own visual identity** — a vector logo (a scan frame around a check: scan the card, the student is present) and a custom outline icon set drawn for SSA.
 - **Modern, responsive Arabic UI** — right-to-left layout, sidebar that collapses to icons on small screens, side-by-side or stacked layout depending on width, sharp at any DPI.
 - **Backup** of the database from Settings. No activation or licence key: the project is open source.
 
@@ -64,10 +67,14 @@ src/
     ├── MainWindow       custom title bar, sidebar, dialogs and notifications
     ├── Views/           Attendance, Records, Students, Reports, Settings
     ├── ViewModels/      the logic behind each page
+    ├── Controls/        Ico + IconSet: the app's vector icons
     ├── Services/        camera, dialogs, notifications, app info
-    └── Themes/          colours, buttons, inputs, tables, toggle switch
+    └── Themes/          Brand (logo), colours, buttons, inputs, tables, switch
 tests/
 └── SSA.Core.Tests/      22 tests for data, report and Excel
+tools/
+└── MakeIcon/            renders app.ico and docs/logo.png from the logo in Brand.xaml
+docs/                    logo.svg, logo.png
 ```
 
 ## Build and run
