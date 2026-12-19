@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.Data.Sqlite;
 
 namespace SSA.Core;
@@ -143,13 +141,6 @@ public sealed class SsaStore
         Db.Execute("update Alarms set a1 = @p0, a2 = @p1, a3 = @p2, a4 = @p3, a5 = @p4",
             t.Notice, t.FirstWarning, t.SecondWarning, t.FinalWarning, t.Dismissal);
     }
-
-    public Activation GetActivation() =>
-        Db.Query("select ifnull(userNum,''), ifnull(Name,''), ifnull(cpuID,''), ifnull(active,'') from activate limit 1",
-            r => new Activation(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3))).First();
-
-    public void SetActivation(Activation a) =>
-        Db.Execute("update activate set userNum = @p0, Name = @p1, cpuID = @p2, active = @p3", a.UserNumber, a.Name, a.CpuId, a.Key);
 }
 
 public sealed class DuplicateCardException(long card) : Exception($"Card {card} is already registered in this group.")
@@ -157,16 +148,3 @@ public sealed class DuplicateCardException(long card) : Exception($"Card {card} 
     public long Card { get; } = card;
 }
 
-/// <summary>Per-machine activation, compatible with keys issued for the v4 app.</summary>
-public sealed record Activation(string UserNumber, string Name, string CpuId, string Key)
-{
-    public static string ComputeKey(string userNumber, string name, string cpuId)
-    {
-        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(userNumber + name + cpuId + "SSA"));
-        return Convert.ToHexString(hash).ToLowerInvariant()[..20];
-    }
-
-    /// <summary>Valid only on the machine whose CPU id it was issued for.</summary>
-    public bool IsValidOn(string machineCpuId) =>
-        Key.Length > 0 && CpuId == machineCpuId && ComputeKey(UserNumber, Name, CpuId) == Key;
-}

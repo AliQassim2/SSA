@@ -28,7 +28,7 @@ SSA turns this into a few seconds per student: students show their ID card, the 
 - **Excel export** of a day (one sheet per group) and of the full report, right-to-left and formatted.
 - **Safe editing** — unsaved changes are never lost silently: switching day, group, page or closing asks to save. `Ctrl+S` saves.
 - **Modern, responsive Arabic UI** — right-to-left layout, sidebar that collapses to icons on small screens, side-by-side or stacked layout depending on width, sharp at any DPI.
-- **Backup** of the database from Settings, and **per-machine activation** (keys from the v4 app still work).
+- **Backup** of the database from Settings. No activation or licence key: the project is open source.
 
 ## Screenshots
 
@@ -57,7 +57,7 @@ SSA.sln
 src/
 ├── SSA.Core/            no UI: everything testable
 │   ├── Database.cs      opens SSA.db, creates/migrates the schema
-│   ├── SsaStore.cs      students, attendance, report, thresholds, activation
+│   ├── SsaStore.cs      students, attendance, report, thresholds
 │   ├── ExcelService.cs  import class lists, export days and reports
 │   └── Models.cs, Dates.cs
 └── SSA.App/             WPF application
@@ -67,7 +67,7 @@ src/
     ├── Services/        camera, dialogs, notifications, machine id
     └── Themes/          colours, buttons, inputs, tables, toggle switch
 tests/
-└── SSA.Core.Tests/      23 tests for data, report, Excel and activation
+└── SSA.Core.Tests/      22 tests for data, report and Excel
 ```
 
 ## Build and run
@@ -84,7 +84,7 @@ dotnet test
 
 Or open `SSA.sln` in Visual Studio 2022 (17.14+) or VS Code with the C# Dev Kit.
 
-On first start the app creates the database at `%LOCALAPPDATA%\SSA\SSA.db` (an existing `SSA.db` next to the program is used instead, so old installs keep their data). Open **الإعدادات** to activate the program. The database is never committed: it holds real student data.
+On first start the app creates the database at `%LOCALAPPDATA%\SSA\SSA.db` (an existing `SSA.db` next to the program is used instead, so old installs keep their data). The database is never committed: it holds real student data.
 
 ### Database schema
 
@@ -115,7 +115,6 @@ SELECT absences.id, absences.stuID, students.Name, students.cardNum,
 FROM absences JOIN students ON students.id = absences.stuID;
 
 CREATE TABLE Alarms (a1 INTEGER, a2 INTEGER, a3 INTEGER, a4 INTEGER, a5 INTEGER);  -- default 3, 5, 7, 9, 11
-CREATE TABLE activate (userNum TEXT, Name TEXT, cpuID TEXT, active TEXT);
 ```
 
 
@@ -129,12 +128,11 @@ The project went through several iterations. v1–v4 are kept as their own snaps
 | **v2** | Rewritten as the `Login` solution with a new UI. Moved to **SQL Server**. Added sign-up/login, teachers and lessons screens, `Home2` main window, `StudentShow`, `DataShow`. |
 | **v3** | Experimental branch on SQL Server: a different set of screens (`Home`, `ControlUser`, `Page_Edite`, `page_show`) and a `.bacpac` database export. |
 | **v4** | Back to **SQLite** so it runs with no database server. Single-lecturer flow with activation, absence report, configurable warning levels, Excel import of class lists (WinForms, .NET Framework 4.7.2). |
-| **v5** (current) | New **WPF / .NET 10** app with a modern, responsive right-to-left design; logic moved to a tested `SSA.Core` library; parameterised SQL, ISO dates, transactional saving, faster report, safer Excel import, database backup. Reads v4 databases and activation keys. |
+| **v5** (current) | New **WPF / .NET 10** app with a modern, responsive right-to-left design; logic moved to a tested `SSA.Core` library; parameterised SQL, ISO dates, transactional saving, faster report, safer Excel import, database backup. Reads v4 databases; activation removed (open source). |
 
 ## Known limitations
 
 - The webcam path has not been tested on real camera hardware yet; the USB scanner path has.
-- Activation is a hash check whose inputs are visible in the source, so it is not real copy protection.
 - No installer yet (`dotnet publish` produces a folder to copy).
 
 ## Roadmap

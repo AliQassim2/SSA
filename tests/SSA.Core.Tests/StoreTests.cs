@@ -31,7 +31,6 @@ public sealed class StoreTests : IDisposable
     {
         _ = new Database(store.Db.FilePath); // second open must not duplicate rows
         Assert.Equal(1L, store.Db.Scalar("select count(*) from Alarms"));
-        Assert.Equal(1L, store.Db.Scalar("select count(*) from activate"));
         Assert.Equal(Thresholds.Default, store.GetThresholds());
     }
 
@@ -166,20 +165,6 @@ public sealed class StoreTests : IDisposable
         Assert.Throws<ArgumentException>(() => store.SetThresholds(new Thresholds(3, 3, 5, 6, 7)));
         store.SetThresholds(new Thresholds(2, 4, 6, 8, 20));
         Assert.Equal(20, store.GetThresholds().Dismissal);
-    }
-
-    [Fact]
-    public void Activation_key_matches_v4_algorithm_and_is_tied_to_the_machine()
-    {
-        // Same SHA-256(userNum + name + cpu + "SSA")[..20] as the WinForms version.
-        string key = Activation.ComputeKey("1", "Test Teacher", "BFEBFBFF000406F1");
-        Assert.Equal(20, key.Length);
-        var a = new Activation("1", "Test Teacher", "BFEBFBFF000406F1", key);
-        Assert.True(a.IsValidOn("BFEBFBFF000406F1"));
-        Assert.False(a.IsValidOn("OTHER"));
-        Assert.False((a with { Name = "x" }).IsValidOn("BFEBFBFF000406F1"));
-        store.SetActivation(a);
-        Assert.Equal(a, store.GetActivation());
     }
 
     [Fact]

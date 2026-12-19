@@ -60,52 +60,24 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- teacher -->
-                    <Border DockPanel.Dock="Bottom" CornerRadius="12" Background="#26254B" Padding="10">
-                        <StackPanel Orientation="Horizontal">
-                            <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource AccentGradient}">
-                                <TextBlock Text="&#xE77B;" Style="{StaticResource Icon}" Foreground="White" HorizontalAlignment="Center" />
-                            </Border>
-                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsCompact, Converter={StaticResource NotBoolToVis}}">
-                                <TextBlock Text="{Binding TeacherName}" Foreground="White" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" MaxWidth="150" />
-                                <TextBlock Foreground="#9C9BC4" FontSize="11.5">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Text" Value="الأستاذ" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsActivated}" Value="False">
-                                                    <Setter Property="Text" Value="فعّل البرنامج من الإعدادات" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
                     <!-- navigation -->
                     <StackPanel>
                         <RadioButton Style="{StaticResource NavItem}" Tag="&#xEE6F;" ToolTip="تسجيل الحضور" GroupName="nav"
-                                     IsEnabled="{Binding IsActivated}"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=attendance}"
                                      CommandParameter="attendance" Checked="Nav_Checked">
                             <TextBlock Text="تسجيل الحضور" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
                         </RadioButton>
                         <RadioButton Style="{StaticResource NavItem}" Tag="&#xE787;" ToolTip="السجلات" GroupName="nav"
-                                     IsEnabled="{Binding IsActivated}"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=records}"
                                      CommandParameter="records" Checked="Nav_Checked">
                             <TextBlock Text="السجلات" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
                         </RadioButton>
                         <RadioButton Style="{StaticResource NavItem}" Tag="&#xE716;" ToolTip="الطلاب" GroupName="nav"
-                                     IsEnabled="{Binding IsActivated}"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=students}"
                                      CommandParameter="students" Checked="Nav_Checked">
                             <TextBlock Text="الطلاب" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />
                         </RadioButton>
                         <RadioButton Style="{StaticResource NavItem}" Tag="&#xE9D2;" ToolTip="التقارير والإنذارات" GroupName="nav"
-                                     IsEnabled="{Binding IsActivated}"
                                      IsChecked="{Binding Page, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=reports}"
                                      CommandParameter="reports" Checked="Nav_Checked">
                             <TextBlock Text="التقارير" Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource NotBoolToVis}}" />

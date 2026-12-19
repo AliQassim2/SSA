@@ -38,8 +38,6 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty] PageViewModel current;
     [ObservableProperty] string page = "attendance";
-    [ObservableProperty] bool isActivated;
-    [ObservableProperty] string teacherName = "";
     [ObservableProperty] bool isCompact;
 
     public MainViewModel(AppServices services)
@@ -49,25 +47,14 @@ public sealed partial class MainViewModel : ObservableObject
         Records = new RecordsViewModel(services);
         Students = new StudentsViewModel(services);
         Reports = new ReportsViewModel(services);
-        Settings = new SettingsViewModel(services, RefreshActivation);
+        Settings = new SettingsViewModel(services);
         current = Attendance;
-        RefreshActivation();
-        if (!IsActivated) page = "settings";
         _ = Navigate(page);
-    }
-
-    void RefreshActivation()
-    {
-        var a = Services.Store.GetActivation();
-        IsActivated = a.IsValidOn(MachineInfo.CpuId);
-        TeacherName = IsActivated ? a.Name : "غير مفعل";
-        if (!IsActivated && Page != "settings") _ = Navigate("settings");
     }
 
     [RelayCommand]
     async Task Navigate(string target)
     {
-        if (!IsActivated && target != "settings") target = "settings";
         PageViewModel next = target switch
         {
             "records" => Records,

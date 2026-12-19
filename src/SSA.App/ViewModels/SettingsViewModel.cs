@@ -12,14 +12,6 @@ namespace SSA.App.ViewModels;
 public sealed partial class SettingsViewModel : PageViewModel
 {
     public override string Title => "الإعدادات";
-    readonly Action activationChanged;
-
-    [ObservableProperty] string teacherName = "";
-    [ObservableProperty] string userNumber = "";
-    [ObservableProperty] string activationKey = "";
-    [ObservableProperty] bool isActivated;
-    [ObservableProperty] string activationError = "";
-
     [ObservableProperty] int notice;
     [ObservableProperty] int firstWarning;
     [ObservableProperty] int secondWarning;
@@ -27,13 +19,11 @@ public sealed partial class SettingsViewModel : PageViewModel
     [ObservableProperty] int dismissal;
     [ObservableProperty] string thresholdError = "";
 
-    public string CpuId => MachineInfo.CpuId;
     public string DatabasePath => S.Store.Db.FilePath;
     public string Version => "5.0";
 
-    public SettingsViewModel(AppServices services, Action activationChanged) : base(services)
+    public SettingsViewModel(AppServices services) : base(services)
     {
-        this.activationChanged = activationChanged;
         Load();
     }
 
@@ -41,42 +31,9 @@ public sealed partial class SettingsViewModel : PageViewModel
 
     void Load()
     {
-        var a = S.Store.GetActivation();
-        TeacherName = a.Name;
-        UserNumber = a.UserNumber;
-        ActivationKey = a.Key;
-        IsActivated = a.IsValidOn(CpuId);
         var t = S.Store.GetThresholds();
         (Notice, FirstWarning, SecondWarning, FinalWarning, Dismissal) = (t.Notice, t.FirstWarning, t.SecondWarning, t.FinalWarning, t.Dismissal);
-        ThresholdError = ActivationError = "";
-    }
-
-    [RelayCommand]
-    void Activate()
-    {
-        if (string.IsNullOrWhiteSpace(TeacherName) || string.IsNullOrWhiteSpace(UserNumber) || string.IsNullOrWhiteSpace(ActivationKey))
-        {
-            ActivationError = "املأ الاسم ورقم المستخدم ومفتاح التفعيل";
-            return;
-        }
-        var a = new Activation(UserNumber.Trim(), TeacherName.Trim(), CpuId, ActivationKey.Trim());
-        if (!a.IsValidOn(CpuId))
-        {
-            ActivationError = "مفتاح التفعيل غير صحيح لهذه البيانات أو لهذه الحاسبة";
-            return;
-        }
-        S.Store.SetActivation(a);
-        ActivationError = "";
-        IsActivated = true;
-        activationChanged();
-        S.Toasts.Show("تم تفعيل البرنامج، أهلاً " + a.Name);
-    }
-
-    [RelayCommand]
-    void CopyCpuId()
-    {
-        System.Windows.Clipboard.SetText(CpuId);
-        S.Toasts.Show("تم نسخ رمز الحاسبة");
+        ThresholdError = "";
     }
 
     [RelayCommand]
