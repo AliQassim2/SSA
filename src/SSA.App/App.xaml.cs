@@ -29,7 +29,9 @@ public partial class App : Application
             return;
         }
         var window = new MainWindow();
-        var services = new AppServices(store, new ExcelService(store), new DialogService(window), new ToastService());
+        var dialogs = new DialogService(window);
+        var toasts = new ToastService();
+        var services = new AppServices(store, new ExcelService(store), dialogs, toasts, new ClassContext(store, dialogs, toasts));
         window.DataContext = new MainViewModel(services);
         MainWindow = window;
         window.Show();

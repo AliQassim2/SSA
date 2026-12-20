@@ -31,6 +31,9 @@ public partial class MainWindow : Window
     {
         if (closeConfirmed || Vm == null) { base.OnClosing(e); return; }
         e.Cancel = true;
+        // Leave the Closing event first: calling Close() from inside it throws
+        // ("Cannot ... while a Window is closing") when nothing needs saving.
+        await Task.Yield();
         if (await Vm.CanCloseAsync())
         {
             closeConfirmed = true;

@@ -8,7 +8,15 @@ namespace SSA.App.ViewModels;
 public abstract partial class PageViewModel(AppServices services) : ObservableObject
 {
     protected AppServices S { get; } = services;
+
+    /// <summary>The group (shift, stage, name) all pages work on; chosen in the sidebar.</summary>
+    public ClassContext Classes => S.Classes;
+    protected ClassGroup? Group => S.Classes.Current;
     public abstract string Title { get; }
+
+    /// <summary>A file name made from text such as a group name ("·" becomes "-", invalid characters removed).</summary>
+    protected static string SafeName(string text) =>
+        string.Join("_", text.Replace(" · ", " - ").Split(System.IO.Path.GetInvalidFileNameChars()));
 
     /// <summary>Called every time the page is opened.</summary>
     public virtual Task OnShowAsync() => Task.CompletedTask;
@@ -49,6 +57,12 @@ public sealed partial class MainViewModel : ObservableObject
         Reports = new ReportsViewModel(services);
         Settings = new SettingsViewModel(services);
         current = Attendance;
+        services.Classes.CanLeave = Attendance.ConfirmLeaveAsync;
+        services.Classes.Changed += async () =>
+        {
+            try { await Current.OnShowAsync(); }
+            catch (Exception e) { services.Toasts.Show(e.Message, error: true); }
+        };
         _ = Navigate(page);
     }
 

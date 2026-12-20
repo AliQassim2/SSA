@@ -62,6 +62,145 @@
                         </StackPanel>
                     </StackPanel>
 
+                    <!-- current group: every page works on it; opens the group picker -->
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+                        <TextBlock Text="المجموعة الحالية" Foreground="#7E7CB0" FontSize="11.5" Margin="4,0,0,7"
+                                   Visibility="{Binding IsCompact, Converter={StaticResource NotBoolToVis}}" />
+                        <Button x:Name="GroupButton" Style="{StaticResource PlainButton}" Command="{Binding Services.Classes.OpenCommand}"
+                                ToolTip="{Binding Services.Classes.Current.FullName}" AutomationProperties.Name="تغيير المجموعة">
+                            <Border CornerRadius="14" Padding="9" BorderThickness="1">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#12FFFFFF" />
+                                        <Setter Property="BorderBrush" Value="#1FFFFFFF" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+                                                <Setter Property="Background" Value="#22FFFFFF" />
+                                                <Setter Property="BorderBrush" Value="#33FFFFFF" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Services.Classes.IsOpen}" Value="True">
+                                                <Setter Property="Background" Value="#26FFFFFF" />
+                                                <Setter Property="BorderBrush" Value="#8E6BFF" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="12"
+                                            Background="{Binding Services.Classes.Current.Shift, Converter={StaticResource ShiftBrush}, ConverterParameter=grad}">
+                                        <app:Ico Kind="{Binding Services.Classes.Current.Shift, Converter={StaticResource ShiftIcon}}" Size="20" StrokeThickness="2.1"
+                                                 Foreground="White" HorizontalAlignment="Center" />
+                                    </Border>
+                                    <app:Ico DockPanel.Dock="Right" Kind="selector" Size="16" Foreground="#A9A7D6" VerticalAlignment="Center"
+                                             Visibility="{Binding IsCompact, Converter={StaticResource NotBoolToVis}}" />
+                                    <StackPanel Margin="10,0,6,0" VerticalAlignment="Center" Visibility="{Binding IsCompact, Converter={StaticResource NotBoolToVis}}">
+                                        <TextBlock Text="{Binding Services.Classes.Current.Subtitle}" Foreground="#B9B7E6" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Services.Classes.Current.Name}" Foreground="White" FontSize="14.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </Button>
+
+                        <!-- group picker -->
+                        <Popup IsOpen="{Binding Services.Classes.IsOpen}" PlacementTarget="{Binding ElementName=GroupButton}" Placement="Bottom"
+                               StaysOpen="False" AllowsTransparency="True" VerticalOffset="4" PopupAnimation="Fade">
+                            <Border Background="{StaticResource Surface}" CornerRadius="18" Margin="12" Width="356" Effect="{StaticResource PopupShadow}"
+                                    FlowDirection="RightToLeft" TextElement.FontFamily="{StaticResource UiFont}" TextElement.Foreground="{StaticResource Text}">
+                                <StackPanel Margin="16">
+                                    <DockPanel Margin="2,0,2,12">
+                                        <Border DockPanel.Dock="Left" Style="{StaticResource IconTile}" Width="38" Height="38" CornerRadius="11" Margin="0,0,10,0">
+                                            <app:Ico Kind="layers" Size="18" HorizontalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="المجموعات" Style="{StaticResource SectionTitle}" />
+                                            <TextBlock Text="اختر القائمة التي تعمل عليها الآن" Style="{StaticResource Muted}" FontSize="12" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <Border Style="{StaticResource SegmentHost}">
+                                        <UniformGrid Columns="2" Rows="1">
+                                            <RadioButton Style="{StaticResource Segment}" Tag="sun" IsChecked="{Binding Services.Classes.IsMorningShown}" AutomationProperties.Name="صباحي">
+                                                <TextBlock><Run Text="صباحي" /><Run Text="  " /><Run Text="{Binding Services.Classes.MorningCount, Mode=OneWay}" Foreground="{StaticResource TextMuted}" FontWeight="Normal" /></TextBlock>
+                                            </RadioButton>
+                                            <RadioButton Style="{StaticResource Segment}" Tag="moon" IsChecked="{Binding Services.Classes.IsMorningShown, Converter={StaticResource Not}}" AutomationProperties.Name="مسائي">
+                                                <TextBlock><Run Text="مسائي" /><Run Text="  " /><Run Text="{Binding Services.Classes.EveningCount, Mode=OneWay}" Foreground="{StaticResource TextMuted}" FontWeight="Normal" /></TextBlock>
+                                            </RadioButton>
+                                        </UniformGrid>
+                                    </Border>
+
+                                    <Grid Margin="0,10,0,0">
+                                        <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto">
+                                            <ItemsControl x:Name="GroupList" ItemsSource="{Binding Services.Classes.Items}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid x:Name="Row" Margin="0,2" Background="Transparent">
+                                                            <Border x:Name="Bd" CornerRadius="12" Background="Transparent" />
+                                                            <Button Style="{StaticResource PlainButton}" AutomationProperties.Name="{Binding Group.FullName}"
+                                                                    Command="{Binding DataContext.Services.Classes.SelectCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                    CommandParameter="{Binding Group}">
+                                                                <DockPanel Margin="10,8" Background="Transparent">
+                                                                    <Border DockPanel.Dock="Left" Width="38" Height="38" CornerRadius="11"
+                                                                            Background="{Binding Group.Shift, Converter={StaticResource ShiftBrush}, ConverterParameter=soft}">
+                                                                        <Grid>
+                                                                            <TextBlock Text="{Binding Badge}" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                                       Foreground="{Binding Group.Shift, Converter={StaticResource ShiftBrush}}" />
+                                                                            <app:Ico Kind="users" Size="17" HorizontalAlignment="Center"
+                                                                                     Foreground="{Binding Group.Shift, Converter={StaticResource ShiftBrush}}"
+                                                                                     Visibility="{Binding Badge, Converter={StaticResource NoValueToVis}}" />
+                                                                        </Grid>
+                                                                    </Border>
+                                                                    <!-- room for the edit / delete buttons -->
+                                                                    <Border DockPanel.Dock="Right" Width="64" />
+                                                                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                                                                        <TextBlock Text="{Binding Group.Title}" FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                                                        <TextBlock Text="{Binding Students}" Style="{StaticResource Muted}" FontSize="11.5" />
+                                                                    </StackPanel>
+                                                                </DockPanel>
+                                                            </Button>
+                                                            <app:Ico x:Name="Current" Kind="check-circle" Size="18" Foreground="{StaticResource Accent}" HorizontalAlignment="Right"
+                                                                     VerticalAlignment="Center" Margin="0,0,14,0" Visibility="Collapsed" IsHitTestVisible="False" />
+                                                            <StackPanel x:Name="Tools" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" Visibility="Hidden">
+                                                                <Button Style="{StaticResource IconButton}" Content="edit" ToolTip="تعديل المجموعة" Width="30" Height="30"
+                                                                        Command="{Binding DataContext.Services.Classes.EditCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                        CommandParameter="{Binding Group}" />
+                                                                <Button Style="{StaticResource IconDangerButton}" Content="trash" ToolTip="حذف المجموعة" Width="30" Height="30" Margin="2,0,0,0"
+                                                                        Command="{Binding DataContext.Services.Classes.DeleteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                        CommandParameter="{Binding Group}" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                        <DataTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSoft}" />
+                                                                <Setter TargetName="Current" Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                            <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="#F5F3FF" />
+                                                                <Setter TargetName="Tools" Property="Visibility" Value="Visible" />
+                                                                <Setter TargetName="Current" Property="Visibility" Value="Collapsed" />
+                                                            </Trigger>
+                                                        </DataTemplate.Triggers>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                        <StackPanel Margin="0,18" HorizontalAlignment="Center"
+                                                    Visibility="{Binding Services.Classes.Items.Count, Converter={StaticResource NoValueToVis}}">
+                                            <app:Ico Kind="layers" Size="30" Foreground="#C9CCDD" HorizontalAlignment="Center" />
+                                            <TextBlock Text="لا توجد مجموعات هنا بعد" Style="{StaticResource Muted}" Margin="0,8,0,0" HorizontalAlignment="Center" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Border Height="1" Background="{StaticResource Border}" Margin="0,10,0,12" />
+                                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding Services.Classes.AddCommand}" HorizontalAlignment="Stretch">
+                                        <StackPanel Orientation="Horizontal">
+                                            <app:Ico Kind="plus" Size="16" Foreground="{StaticResource Accent}" Margin="0,0,8,0" />
+                                            <TextBlock Text="مجموعة جديدة" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+                    </StackPanel>
+
                     <!-- credit -->
 
                     <Button DockPanel.Dock="Bottom" Click="Credit_Click" Cursor="Hand" ToolTip="{x:Static svc:AppInfo.RepositoryUrl}" Margin="0,8,0,0"

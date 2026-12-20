@@ -39,7 +39,6 @@ public sealed partial class AttendanceViewModel : PageViewModel
     public ObservableCollection<CameraInfo> Cameras { get; } = [];
 
     [ObservableProperty] DateTime date = DateTime.Today;
-    [ObservableProperty] bool isMorning = true;
     [ObservableProperty] string search = "";
     [ObservableProperty] int presentCount;
     [ObservableProperty] int absentCount;
@@ -59,7 +58,8 @@ public sealed partial class AttendanceViewModel : PageViewModel
 
     readonly CameraService camera = new();
     string loadedDay = "";
-    StudyGroup loadedGroup;
+    long loadedGroupId;
+    string loadedGroupName = "";
     bool loading;
 
     public AttendanceViewModel(AppServices services) : base(services)
@@ -71,14 +71,13 @@ public sealed partial class AttendanceViewModel : PageViewModel
         camera.CodeScanned += c => Application.Current?.Dispatcher.BeginInvoke(() => Scan(c));
     }
 
-    public StudyGroup Group => IsMorning ? StudyGroup.Morning : StudyGroup.Evening;
     public int Total => Rows.Count;
     public string Rate => Total == 0 ? "0%" : $"{Math.Round(100.0 * PresentCount / Total)}%";
     public string DayTitle => Dates.Display(Dates.ToKey(Date));
 
     public override async Task OnShowAsync()
     {
-        if (Rows.Count == 0 || loadedDay != Dates.ToKey(Date) || loadedGroup != Group) await LoadAsync();
+        if (Rows.Count == 0 || loadedDay != Dates.ToKey(Date) || loadedGroupId != (Group?.Id ?? 0)) await LoadAsync();
         else await ReloadIfCleanAsync();
     }
 
@@ -89,7 +88,6 @@ public sealed partial class AttendanceViewModel : PageViewModel
 
     partial void OnSearchChanged(string value) => View.Refresh();
     partial void OnDateChanged(DateTime oldValue, DateTime newValue) { if (!loading) _ = SwitchAsync(() => { loading = true; Date = oldValue; loading = false; }); OnPropertyChanged(nameof(DayTitle)); }
-    partial void OnIsMorningChanged(bool oldValue, bool newValue) { if (!loading) _ = SwitchAsync(() => { loading = true; IsMorning = oldValue; loading = false; }); }
 
     /// <summary>Date or group changed: offer to save unsaved marks of the previous day first.</summary>
     async Task SwitchAsync(Action undo)
@@ -99,7 +97,7 @@ public sealed partial class AttendanceViewModel : PageViewModel
             var choice = await S.Dialogs.ShowAsync(new DialogViewModel
             {
                 Title = "تغييرات غير محفوظة",
-                Message = "سجّلت حضوراً لم يُحفظ بعد ليوم " + Dates.Display(loadedDay) + " (" + loadedGroup.Arabic() + "). هل تريد حفظه؟",
+                Message = "سجّلت حضوراً لم يُحفظ بعد ليوم " + Dates.Display(loadedDay) + " (" + loadedGroupName + "). هل تريد حفظه؟",
                 Icon = "alert-triangle",
                 Buttons = [new("رجوع", "back"), new("تجاهل", "discard", Danger: true), new("حفظ", "save", Primary: true)],
             });
@@ -115,7 +113,8 @@ public sealed partial class AttendanceViewModel : PageViewModel
         IsBusy = true;
         string day = Dates.ToKey(Date);
         var group = Group;
-        var marks = await Run(() => (S.Store.LoadDay(day, group), S.Store.DayExists(day, group)));
+        long gid = group?.Id ?? 0;
+        var marks = await Run(() => (S.Store.LoadDay(day, gid), S.Store.DayExists(day, gid)));
         IsBusy = false;
         loading = true;
         Rows.Clear();
@@ -124,7 +123,8 @@ public sealed partial class AttendanceViewModel : PageViewModel
             Rows.Add(new AttendanceRow(m, OnRowChanged) { Number = n++ });
         loading = false;
         loadedDay = day;
-        loadedGroup = group;
+        loadedGroupId = gid;
+        loadedGroupName = group?.FullName ?? "";
         IsSaved = marks.Item2;
         IsDirty = false;
         UpdateCounts();
@@ -165,7 +165,7 @@ public sealed partial class AttendanceViewModel : PageViewModel
         {
             ScanStatus = ScanStatus.Unknown;
             ScanTitle = "البطاقة غير معرفة";
-            ScanDetail = "الرقم " + code + " غير موجود في قائمة " + Group.Arabic();
+            ScanDetail = "الرقم " + code + " غير موجود في " + loadedGroupName;
             SystemSounds.Hand.Play();
             return;
         }

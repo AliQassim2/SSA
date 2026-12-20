@@ -6,8 +6,8 @@ type: software
 authors:
   - family-names: Qassim
     given-names: Ali
-version: 5.0.0
-date-released: 2026-12-19
+version: 5.1.0
+date-released: 2026-12-20
 license: MIT
 repository-code: "https://github.com/AliQassim2/SSA"
 keywords:

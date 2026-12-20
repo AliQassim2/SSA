@@ -116,3 +116,34 @@ public sealed class DialogKindBrush : IValueConverter
     }
     public object ConvertBack(object value, Type t, object p, CultureInfo c) => throw new NotSupportedException();
 }
+
+/// <summary>Shift → "sun" / "moon".</summary>
+public sealed class ShiftIcon : IValueConverter
+{
+    public object Convert(object value, Type t, object p, CultureInfo c) => value is SSA.Core.Shift.Evening ? "moon" : "sun";
+    public object ConvertBack(object value, Type t, object p, CultureInfo c) => throw new NotSupportedException();
+}
+
+/// <summary>Shift colours: warm amber for morning, indigo for evening. Parameter: (none) text colour, "soft" background, "grad" tile gradient.</summary>
+public sealed class ShiftBrush : IValueConverter
+{
+    static Brush Freeze(Brush b) { b.Freeze(); return b; }
+    static LinearGradientBrush Grad(string a, string b) =>
+        new((Color)ColorConverter.ConvertFromString(a), (Color)ColorConverter.ConvertFromString(b), new Point(0, 0), new Point(1, 1));
+    static SolidColorBrush Solid(string a) => new((Color)ColorConverter.ConvertFromString(a));
+
+    static readonly Brush MorningFg = Freeze(Solid("#C2610C")), MorningSoft = Freeze(Solid("#FFF3E0")), MorningGrad = Freeze(Grad("#FBBF24", "#F97316"));
+    static readonly Brush EveningFg = Freeze(Solid("#4F46E5")), EveningSoft = Freeze(Solid("#ECEBFF")), EveningGrad = Freeze(Grad("#818CF8", "#4338CA"));
+
+    public object Convert(object value, Type t, object p, CultureInfo c)
+    {
+        bool evening = value is SSA.Core.Shift.Evening;
+        return (p as string) switch
+        {
+            "soft" => evening ? EveningSoft : MorningSoft,
+            "grad" => evening ? EveningGrad : MorningGrad,
+            _ => evening ? EveningFg : MorningFg,
+        };
+    }
+    public object ConvertBack(object value, Type t, object p, CultureInfo c) => throw new NotSupportedException();
+}

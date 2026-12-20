@@ -3,7 +3,8 @@
                     xmlns:app="clr-namespace:SSA.App"
                     xmlns:vm="clr-namespace:SSA.App.ViewModels"
                     xmlns:v="clr-namespace:SSA.App.Views"
-                    xmlns:s="clr-namespace:SSA.App.Services">
+                    xmlns:s="clr-namespace:SSA.App.Services"
+                    xmlns:core="clr-namespace:SSA.Core;assembly=SSA.Core">
 
     <app:BoolToVisibility x:Key="BoolToVis" />
     <app:BoolToVisibility x:Key="NotBoolToVis" Invert="True" />
@@ -16,6 +17,8 @@
     <app:LevelBrush x:Key="LevelBrush" />
     <app:MarkBrush x:Key="MarkBrush" />
     <app:DialogKindBrush x:Key="DialogBrush" />
+    <app:ShiftIcon x:Key="ShiftIcon" />
+    <app:ShiftBrush x:Key="ShiftBrush" />
 
     <!-- Pages -->
     <DataTemplate DataType="{x:Type vm:AttendanceViewModel}"><v:AttendanceView /></DataTemplate>
@@ -23,6 +26,67 @@
     <DataTemplate DataType="{x:Type vm:StudentsViewModel}"><v:StudentsView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><v:ReportsView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView /></DataTemplate>
+
+    <!-- A group, compact: shift tile + full name (chips, combo boxes) -->
+    <DataTemplate DataType="{x:Type core:ClassGroup}">
+        <StackPanel Orientation="Horizontal">
+            <Border Width="26" Height="26" CornerRadius="8" Background="{Binding Shift, Converter={StaticResource ShiftBrush}, ConverterParameter=grad}">
+                <app:Ico Kind="{Binding Shift, Converter={StaticResource ShiftIcon}}" Size="15" StrokeThickness="2.1" Foreground="White" HorizontalAlignment="Center" />
+            </Border>
+            <TextBlock Text="{Binding FullName}" Margin="9,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="13" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- Group add/edit form (dialog body) -->
+    <DataTemplate DataType="{x:Type s:GroupFormViewModel}">
+        <StackPanel Width="420">
+            <TextBlock Text="نوع الدراسة" Style="{StaticResource Muted}" Margin="0,0,0,8" />
+            <UniformGrid Columns="2" Rows="1">
+                <RadioButton Style="{StaticResource ChoiceCard}" IsChecked="{Binding IsMorning}" Margin="0,0,6,0" AutomationProperties.Name="صباحي">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="40" Height="40" CornerRadius="12" Background="{Binding Source={x:Static core:Shift.Morning}, Converter={StaticResource ShiftBrush}, ConverterParameter=grad}">
+                            <app:Ico Kind="sun" Size="21" StrokeThickness="2.1" Foreground="White" HorizontalAlignment="Center" />
+                        </Border>
+                        <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="صباحي" FontWeight="SemiBold" FontSize="14.5" />
+                            <TextBlock Text="الدراسة الصباحية" Style="{StaticResource Muted}" FontSize="11.5" />
+                        </StackPanel>
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton Style="{StaticResource ChoiceCard}" IsChecked="{Binding IsMorning, Converter={StaticResource Not}}" Margin="6,0,0,0" AutomationProperties.Name="مسائي">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="40" Height="40" CornerRadius="12" Background="{Binding Source={x:Static core:Shift.Evening}, Converter={StaticResource ShiftBrush}, ConverterParameter=grad}">
+                            <app:Ico Kind="moon" Size="20" StrokeThickness="2.1" Foreground="White" HorizontalAlignment="Center" />
+                        </Border>
+                        <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="مسائي" FontWeight="SemiBold" FontSize="14.5" />
+                            <TextBlock Text="الدراسة المسائية" Style="{StaticResource Muted}" FontSize="11.5" />
+                        </StackPanel>
+                    </StackPanel>
+                </RadioButton>
+            </UniformGrid>
+
+            <TextBlock Text="المرحلة" Style="{StaticResource Muted}" Margin="0,18,0,8" />
+            <ListBox Style="{StaticResource ChipList}" ItemsSource="{x:Static s:GroupFormViewModel.StageOptions}"
+                     SelectedValuePath="Stage" SelectedValue="{Binding Stage}" AutomationProperties.Name="المرحلة" />
+
+            <TextBlock Text="اسم المجموعة" Style="{StaticResource Muted}" Margin="0,12,0,6" />
+            <TextBox app:Behaviors.FocusOnLoad="True" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Tag="مثلاً: مجموعة 1، شعبة A، مختبر 2" />
+
+            <Border Background="{StaticResource AccentSoft}" CornerRadius="12" Padding="12,10" Margin="0,16,0,0">
+                <DockPanel>
+                    <app:Ico DockPanel.Dock="Left" Kind="layers" Size="18" Foreground="{StaticResource Accent}" Margin="0,0,10,0" />
+                    <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource Text}">
+                        <Run Text="ستظهر باسم:" Foreground="{StaticResource TextMuted}" /><Run Text=" " /><Run Text="{Binding Preview, Mode=OneWay}" FontWeight="SemiBold" />
+                    </TextBlock>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource Pill}" Background="{StaticResource DangerSoft}" Margin="0,12,0,0" HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,8"
+                    Visibility="{Binding Error, Converter={StaticResource HasValueToVis}}">
+                <TextBlock Text="{Binding Error}" Foreground="{StaticResource Danger}" TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+    </DataTemplate>
 
     <!-- Student add/edit form (dialog body) -->
     <DataTemplate DataType="{x:Type vm:StudentFormViewModel}">
@@ -33,6 +97,10 @@
             <TextBox Text="{Binding Card, UpdateSourceTrigger=PropertyChanged}" Tag="الرقم المطبوع تحت الباركود" FlowDirection="LeftToRight" />
             <TextBlock Text="ملاحظة (اختياري)" Style="{StaticResource Muted}" Margin="0,14,0,6" />
             <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" Tag="مثلاً: ممثل الشعبة" />
+            <StackPanel Visibility="{Binding CanMove, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="المجموعة (لنقل الطالب مع سجلاته)" Style="{StaticResource Muted}" Margin="0,14,0,6" />
+                <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding Group}" Height="42" AutomationProperties.Name="المجموعة" />
+            </StackPanel>
             <Border Style="{StaticResource Pill}" Background="{StaticResource DangerSoft}" Margin="0,14,0,0" HorizontalAlignment="Stretch" CornerRadius="8" Padding="10,8"
                     Visibility="{Binding Error, Converter={StaticResource HasValueToVis}}">
                 <TextBlock Text="{Binding Error}" Foreground="{StaticResource Danger}" TextWrapping="Wrap" />

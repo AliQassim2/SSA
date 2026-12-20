@@ -30,7 +30,6 @@ public sealed partial class RecordsViewModel : PageViewModel
     public ObservableCollection<RecordRow> Rows { get; } = [];
     public ICollectionView View { get; }
 
-    [ObservableProperty] bool isMorning = true;
     [ObservableProperty] DayItem? selectedDay;
     [ObservableProperty] string search = "";
     [ObservableProperty] int presentCount;
@@ -43,18 +42,16 @@ public sealed partial class RecordsViewModel : PageViewModel
             (r.Name.Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase) || r.CardNumber.ToString().Contains(Search.Trim()));
     }
 
-    StudyGroup Group => IsMorning ? StudyGroup.Morning : StudyGroup.Evening;
     public bool HasDays => Days.Count > 0;
 
     public override Task OnShowAsync() => LoadDaysAsync();
-    partial void OnIsMorningChanged(bool value) => _ = LoadDaysAsync();
     partial void OnSelectedDayChanged(DayItem? value) => _ = LoadRowsAsync();
     partial void OnSearchChanged(string value) => View.Refresh();
 
     async Task LoadDaysAsync()
     {
         string? keep = SelectedDay?.Key;
-        var group = Group;
+        long group = Group?.Id ?? 0;
         var days = await Run(() => S.Store.Days(group)) ?? [];
         Days.Clear();
         foreach (var d in days) Days.Add(new DayItem(d));
@@ -69,7 +66,7 @@ public sealed partial class RecordsViewModel : PageViewModel
         PresentCount = AbsentCount = 0;
         if (SelectedDay == null) return;
         string day = SelectedDay.Key;
-        var group = Group;
+        long group = Group?.Id ?? 0;
         var marks = await Run(() => S.Store.SavedDay(day, group)) ?? [];
         int n = 1;
         foreach (var m in marks) Rows.Add(new RecordRow(m, n++));
@@ -80,11 +77,12 @@ public sealed partial class RecordsViewModel : PageViewModel
     [RelayCommand]
     async Task Export()
     {
-        if (SelectedDay == null) return;
-        string? path = S.Dialogs.SaveExcel("حضور " + SelectedDay.Key);
+        var group = Group;
+        if (SelectedDay == null || group == null) return;
+        string? path = S.Dialogs.SaveExcel(SafeName("حضور " + SelectedDay.Key + " - " + group.FullName));
         if (path == null) return;
         string day = SelectedDay.Key;
-        if (await Run(() => S.Excel.ExportDay(day, path)))
+        if (await Run(() => S.Excel.ExportDay(group, day, path)))
             S.Toasts.Show("تم حفظ ملف Excel");
     }
 
@@ -92,10 +90,10 @@ public sealed partial class RecordsViewModel : PageViewModel
     async Task Delete()
     {
         if (SelectedDay == null) return;
-        if (!await S.Dialogs.ConfirmAsync("حذف سجل يوم", "سيتم حذف حضور " + SelectedDay.Display + " لطلاب " + Group.Arabic() + " نهائياً. لا يمكن التراجع عن ذلك.", "حذف", danger: true))
+        if (!await S.Dialogs.ConfirmAsync("حذف سجل يوم", "سيتم حذف حضور " + SelectedDay.Display + " لـ " + Group?.FullName + " نهائياً. لا يمكن التراجع عن ذلك.", "حذف", danger: true))
             return;
         string day = SelectedDay.Key;
-        var group = Group;
+        long group = Group?.Id ?? 0;
         if (await Run(() => S.Store.DeleteDay(day, group)))
         {
             S.Toasts.Show("تم حذف السجل");

@@ -1,18 +1,48 @@
 namespace SSA.Core;
 
-/// <summary>The two separate student lists (the "Type" column in the database).</summary>
-public enum StudyGroup
+/// <summary>Morning or evening study (stored as 1 / 0, as in the "Type" column of v4).</summary>
+public enum Shift
 {
     Evening = 0,   // مسائي
     Morning = 1,   // صباحي
 }
 
-public static class StudyGroupExtensions
+public static class ShiftExtensions
 {
-    public static string Arabic(this StudyGroup g) => g == StudyGroup.Morning ? "صباحي" : "مسائي";
+    public static string Arabic(this Shift s) => s == Shift.Morning ? "صباحي" : "مسائي";
 }
 
-public sealed record Student(long Id, string Name, long CardNumber, string Note, StudyGroup Group);
+/// <summary>Stages (المرحلة) 1 to 6. Stage 0 means the group has no stage.</summary>
+public static class Stages
+{
+    public const int Max = 6;
+    static readonly string[] Names = ["", "الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة"];
+
+    /// <summary>"المرحلة الأولى", or "" for stage 0.</summary>
+    public static string Arabic(int stage) => stage >= 1 && stage <= Max ? "المرحلة " + Names[stage] : "";
+}
+
+/// <summary>
+/// A class list: the students of one shift, stage and group, e.g. صباحي · المرحلة الأولى · مجموعة 1.
+/// Students, attendance days and reports all belong to one group.
+/// </summary>
+public sealed record ClassGroup(long Id, Shift Shift, int Stage, string Name, int StudentCount = 0)
+{
+    public string StageText => Stages.Arabic(Stage);
+
+    /// <summary>"المرحلة الأولى · مجموعة 1", or just the name when there is no stage.</summary>
+    public string Title => Stage == 0 ? Name : StageText + " · " + Name;
+
+    /// <summary>"صباحي · المرحلة الأولى", or just the shift when there is no stage.</summary>
+    public string Subtitle => Stage == 0 ? Shift.Arabic() : Shift.Arabic() + " · " + StageText;
+
+    /// <summary>"صباحي · المرحلة الأولى · مجموعة 1".</summary>
+    public string FullName => Shift.Arabic() + " · " + Title;
+
+    public override string ToString() => FullName;
+}
+
+public sealed record Student(long Id, string Name, long CardNumber, string Note, long GroupId);
 
 /// <summary>One student's mark for one day.</summary>
 public sealed record AttendanceMark(long StudentId, string Name, long CardNumber, bool Present, string Note);
@@ -60,4 +90,4 @@ public sealed record Thresholds(int Notice, int FirstWarning, int SecondWarning,
 
 public sealed record ReportRow(long StudentId, string Name, long CardNumber, IReadOnlyDictionary<string, bool> Marks, int Absences, WarningLevel Level);
 
-public sealed record AttendanceReport(StudyGroup Group, IReadOnlyList<string> Dates, IReadOnlyList<ReportRow> Rows);
+public sealed record AttendanceReport(ClassGroup Group, IReadOnlyList<string> Dates, IReadOnlyList<ReportRow> Rows);

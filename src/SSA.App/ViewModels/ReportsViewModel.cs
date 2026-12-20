@@ -15,7 +15,6 @@ public sealed partial class ReportsViewModel : PageViewModel
     /// <summary>Column names used in <see cref="Table"/>; date columns are named by their yyyy-MM-dd key.</summary>
     public const string ColNumber = "#", ColName = "اسم الطالب", ColCard = "رقم البطاقة", ColAbsences = "الغياب", ColLevel = "الحالة";
 
-    [ObservableProperty] bool isMorning = true;
     [ObservableProperty] DataView? table;
     [ObservableProperty] string search = "";
     [ObservableProperty] IReadOnlyList<LevelCount> levels = [];
@@ -27,11 +26,9 @@ public sealed partial class ReportsViewModel : PageViewModel
 
     public ReportsViewModel(AppServices services) : base(services) { }
 
-    StudyGroup Group => IsMorning ? StudyGroup.Morning : StudyGroup.Evening;
     public bool IsEmpty => Students == 0 && !IsLoading;
 
     public override Task OnShowAsync() => LoadAsync();
-    partial void OnIsMorningChanged(bool value) => _ = LoadAsync();
     partial void OnSearchChanged(string value) => ApplyFilter();
     partial void OnStudentsChanged(int value) => OnPropertyChanged(nameof(IsEmpty));
     partial void OnIsLoadingChanged(bool value) => OnPropertyChanged(nameof(IsEmpty));
@@ -39,6 +36,7 @@ public sealed partial class ReportsViewModel : PageViewModel
     async Task LoadAsync()
     {
         var group = Group;
+        if (group == null) { Table = null; Students = 0; IsLoading = false; return; }
         IsLoading = true;
         var result = await Run(() => (S.Store.Report(group), S.Store.GetThresholds()));
         IsLoading = false;
@@ -87,7 +85,7 @@ public sealed partial class ReportsViewModel : PageViewModel
     async Task Export()
     {
         if (report == null || report.Rows.Count == 0) { S.Toasts.Show("لا توجد بيانات للتصدير", error: true); return; }
-        string? path = S.Dialogs.SaveExcel("تقرير الغياب " + Group.Arabic());
+        string? path = S.Dialogs.SaveExcel(SafeName("تقرير الغياب - " + report.Group.FullName));
         if (path == null) return;
         var r = report;
         if (await Run(() => S.Excel.ExportReport(r, path)))

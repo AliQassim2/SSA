@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,6 +26,11 @@ public sealed partial class StudentFormViewModel : ObservableObject
     [ObservableProperty] string note = "";
     [ObservableProperty] string error = "";
 
+    /// <summary>Groups the student can be moved to (edit only; empty when adding).</summary>
+    public IReadOnlyList<ClassGroup> Groups { get; init; } = [];
+    [ObservableProperty] ClassGroup? group;
+    public bool CanMove => Groups.Count > 1;
+
     public bool Validate(out long cardNumber)
     {
         cardNumber = 0;
@@ -42,7 +48,6 @@ public sealed partial class StudentsViewModel : PageViewModel
     public ObservableCollection<StudentRow> Rows { get; } = [];
     public ICollectionView View { get; }
 
-    [ObservableProperty] bool isMorning = true;
     [ObservableProperty] string search = "";
 
     public StudentsViewModel(AppServices services) : base(services)
@@ -52,25 +57,30 @@ public sealed partial class StudentsViewModel : PageViewModel
             (r.Name.Contains(Search.Trim(), StringComparison.CurrentCultureIgnoreCase) || r.CardNumber.ToString().Contains(Search.Trim()));
     }
 
-    StudyGroup Group => IsMorning ? StudyGroup.Morning : StudyGroup.Evening;
     public int Count => Rows.Count;
     bool loaded;
     public bool IsEmpty => loaded && Rows.Count == 0;
 
     public override Task OnShowAsync() => LoadAsync();
-    partial void OnIsMorningChanged(bool value) => _ = LoadAsync();
     partial void OnSearchChanged(string value) => View.Refresh();
 
     async Task LoadAsync()
     {
-        var group = Group;
-        var list = await Run(() => S.Store.Students(group)) ?? [];
+        long gid = Group?.Id ?? 0;
+        var list = await Run(() => S.Store.Students(gid)) ?? [];
         Rows.Clear();
         int n = 1;
         foreach (var s in list) Rows.Add(new StudentRow(s, n++));
         loaded = true;
         OnPropertyChanged(nameof(Count));
         OnPropertyChanged(nameof(IsEmpty));
+    }
+
+    /// <summary>Reloads the list and the student counts shown in the group picker.</summary>
+    async Task ChangedAsync()
+    {
+        await LoadAsync();
+        S.Classes.Reload();
     }
 
     [RelayCommand]
@@ -81,16 +91,21 @@ public sealed partial class StudentsViewModel : PageViewModel
 
     async Task EditAsync(Student? existing)
     {
+        var group = Group;
+        if (group == null) return;
+        List<ClassGroup> groups = existing == null ? [] : S.Store.Groups();
         var form = new StudentFormViewModel
         {
             Name = existing?.Name ?? "",
             Card = existing?.CardNumber.ToString() ?? "",
             Note = existing?.Note ?? "",
+            Groups = groups,
+            Group = groups.FirstOrDefault(g => g.Id == group.Id),
         };
-        var group = Group;
         var dialog = new DialogViewModel
         {
-            Title = existing == null ? "إضافة طالب (" + group.Arabic() + ")" : "تعديل بيانات الطالب",
+            Title = existing == null ? "إضافة طالب" : "تعديل بيانات الطالب",
+            Message = existing == null ? "إلى: " + group.FullName : "",
             Icon = existing == null ? "user-plus" : "edit",
             Body = form,
             Buttons = [new("إلغاء", "cancel"), new(existing == null ? "إضافة" : "حفظ", "ok", Primary: true)],
@@ -98,23 +113,27 @@ public sealed partial class StudentsViewModel : PageViewModel
             {
                 if (result != "ok") return true;
                 if (!form.Validate(out long card)) return false;
+                long target = form.Group?.Id ?? group.Id;
                 try
                 {
-                    if (existing == null) S.Store.AddStudent(form.Name, card, form.Note, group);
-                    else S.Store.UpdateStudent(existing.Id, form.Name, card, form.Note);
+                    if (existing == null) S.Store.AddStudent(form.Name, card, form.Note, group.Id);
+                    else S.Store.UpdateStudent(existing.Id, form.Name, card, form.Note, target);
                     return true;
                 }
                 catch (DuplicateCardException)
                 {
-                    form.Error = "رقم البطاقة " + card + " مسجّل لطالب آخر في " + group.Arabic();
+                    form.Error = "رقم البطاقة " + card + " مسجّل لطالب آخر في " + (form.Group ?? group).FullName;
                     return false;
                 }
             },
         };
         if (await S.Dialogs.ShowAsync(dialog) == "ok")
         {
-            S.Toasts.Show(existing == null ? "تمت إضافة " + form.Name.Trim() : "تم حفظ التعديلات");
-            await LoadAsync();
+            bool moved = existing != null && form.Group != null && form.Group.Id != group.Id;
+            S.Toasts.Show(existing == null ? "تمت إضافة " + form.Name.Trim()
+                : moved ? "تم نقل " + form.Name.Trim() + " إلى " + form.Group!.FullName
+                : "تم حفظ التعديلات");
+            await ChangedAsync();
         }
     }
 
@@ -128,23 +147,24 @@ public sealed partial class StudentsViewModel : PageViewModel
         if (await Run(() => S.Store.DeleteStudent(id)))
         {
             S.Toasts.Show("تم حذف " + row.Name);
-            await LoadAsync();
+            await ChangedAsync();
         }
     }
 
     [RelayCommand]
     async Task Import()
     {
+        var group = Group;
+        if (group == null) return;
         string? path = S.Dialogs.OpenExcel();
         if (path == null) return;
-        var group = Group;
         string? mode = "add";
         if (Rows.Count > 0)
         {
             mode = await S.Dialogs.ShowAsync(new DialogViewModel
             {
                 Title = "استيراد من Excel",
-                Message = "قائمة " + group.Arabic() + " فيها " + Rows.Count + " طالب. هل تريد إضافة طلاب الملف إليها، أم استبدال القائمة كاملة؟ الاستبدال يحذف الطلاب الحاليين وسجلات حضورهم.",
+                Message = group.FullName + " فيها " + Rows.Count + " طالب. هل تريد إضافة طلاب الملف إليها، أم استبدال القائمة كاملة؟ الاستبدال يحذف الطلاب الحاليين وسجلات حضورهم.",
                 Icon = "upload",
                 Buttons = [new("إلغاء", "cancel"), new("استبدال القائمة", "replace", Danger: true), new("إضافة", "add", Primary: true)],
             });
@@ -152,10 +172,10 @@ public sealed partial class StudentsViewModel : PageViewModel
         }
         try
         {
-            var result = await Task.Run(() => S.Excel.ImportStudents(path, group, mode == "replace"));
-            string msg = "تم استيراد " + result.Added + " طالب";
+            var result = await Task.Run(() => S.Excel.ImportStudents(path, group.Id, mode == "replace"));
+            string msg = "تم استيراد " + result.Added + " طالب إلى " + group.Title;
             if (result.Duplicates > 0) msg += "، وتم تخطي " + result.Duplicates + " مكرر";
-            if (result.Skipped > 0) msg += "، و" + result.Skipped + " صف غير صالح";
+            if (result.Skipped > 0) msg += "، و" + result.Skipped + " سطر غير صالح";
             S.Toasts.Show(msg);
         }
         catch (System.IO.IOException)
@@ -164,17 +184,51 @@ public sealed partial class StudentsViewModel : PageViewModel
         }
         catch (Exception e)
         {
-            await S.Dialogs.AlertAsync("خطأ في الملف", e.Message + "\n\nيجب أن يحتوي الصف الأول على: اسم الطالب، رقم البطاقة، و(اختيارياً) الملاحظة.", danger: true);
+            var choice = await S.Dialogs.ShowAsync(new DialogViewModel
+            {
+                Title = "الملف لا يطابق القالب",
+                Message = e.Message + "\n\nيجب أن يحتوي الملف على عمودين بعنوان «اسم الطالب» و«رقم البطاقة» (و«الملاحظة» اختيارياً). حمّل القالب الجاهز واملأه، ثم استورده.",
+                Icon = "alert-circle",
+                Kind = DialogKind.Danger,
+                Buttons = [new("إغلاق", "close"), new("تحميل القالب", "template", Primary: true)],
+            });
+            if (choice == "template") Template();
         }
-        await LoadAsync();
+        await ChangedAsync();
     }
 
+    /// <summary>Saves an empty class list with an instructions sheet, then opens it.</summary>
     [RelayCommand]
     void Template()
     {
-        string? path = S.Dialogs.SaveExcel("قالب الطلاب");
+        var group = Group;
+        string? path = S.Dialogs.SaveExcel(group == null ? "قالب الطلاب" : SafeName("قالب الطلاب - " + group.FullName));
         if (path == null) return;
-        ExcelService.WriteImportTemplate(path);
-        S.Toasts.Show("تم حفظ قالب Excel");
+        try
+        {
+            ExcelService.WriteImportTemplate(path, group);
+            S.Toasts.Show("تم حفظ قالب Excel. املأ ورقة «الطلاب» ثم استوردها");
+            OpenFile(path);
+        }
+        catch (Exception e) { S.Toasts.Show(e.Message, error: true); }
+    }
+
+    /// <summary>The group's students in the template layout (can be edited and imported again).</summary>
+    [RelayCommand]
+    async Task ExportList()
+    {
+        var group = Group;
+        if (group == null) return;
+        if (Rows.Count == 0) { S.Toasts.Show("لا يوجد طلاب للتصدير", error: true); return; }
+        string? path = S.Dialogs.SaveExcel(SafeName("قائمة الطلاب - " + group.FullName));
+        if (path == null) return;
+        if (await Run(() => S.Excel.ExportStudents(group, path)))
+            S.Toasts.Show("تم حفظ قائمة الطلاب في Excel");
+    }
+
+    static void OpenFile(string path)
+    {
+        try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
+        catch { /* no program for .xlsx; the file is saved anyway */ }
     }
 }
